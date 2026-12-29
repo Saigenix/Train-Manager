@@ -1,37 +1,45 @@
-:root { --sign: #f2c230; --ink: #1b1b1b; --night: #15191c; --panel: #20272b; --edge: #3b474d; --text: #f3efe2; --soft: #b9c2c4; --red: #d5382c; --green: #23804a; color-scheme: dark;
+:root { --sign: #f2c230; --ink: #1b1b1b; --text: #f3efe2; --red: #d5382c; --green: #23804a; color-scheme: dark;
+  /* Clear glass: every control floats on one full-screen picture. Colour is kept for what a control tells the player. */
+  --glass: rgb(20 32 26 / .26); --rim: rgb(255 255 255 / .42); --gold: #ffe08a; --blur: blur(5px) saturate(1.5);
+  --shine: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -8px 14px rgb(255 255 255 / .07), 0 3px 12px rgb(0 0 0 / .22);
+  --glass-red: rgb(214 40 28 / .6); --rim-red: #ffaaa0; --glass-green: rgb(24 165 84 / .58); --rim-green: #a5f3c4; --glass-amber: rgb(214 150 10 / .5);
+  /* The strips at the top and bottom that the controls take. */
+  --top: calc(62px + var(--safe-top)); --dock: calc(25% + 14px);
   /* The size and safe edges of the game as the player sees it, not of the phone. */
   --w: 100vw; --h: 100dvh; --safe-top: env(safe-area-inset-top); --safe-right: env(safe-area-inset-right); --safe-bottom: env(safe-area-inset-bottom); --safe-left: env(safe-area-inset-left); }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
-body { margin: 0; display: flex; flex-direction: column; background: var(--night); color: var(--text); font: 16px/1.45 system-ui, 'Noto Sans Devanagari', sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
-button, select, .file { font: 600 15px/1.2 system-ui, sans-serif; color: var(--text); background: #2f3a40; border: 1px solid #64737b; border-radius: 6px; padding: 10px 14px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
-button.main { background: var(--sign); border-color: var(--sign); color: var(--ink); }
+body { margin: 0; background: #7c8a5b; color: var(--text); font: 16px/1.45 system-ui, 'Noto Sans Devanagari', sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+button, select, .file { font: 600 15px/1.2 system-ui, sans-serif; border-radius: 14px; padding: 10px 14px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+button, select, .file, .card, #message, #board { background: var(--glass); border: 1px solid var(--rim); color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .8); box-shadow: var(--shine); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: var(--ink); text-shadow: none; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-#bar { display: flex; align-items: center; gap: 8px 22px; padding: 6px max(14px, var(--safe-right)) 6px max(14px, var(--safe-left)); padding-top: max(6px, var(--safe-top)); background: var(--sign); color: var(--ink); white-space: nowrap; }
+#bar { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; gap: 8px 22px; padding: 6px max(14px, var(--safe-right)) 6px max(14px, var(--safe-left)); padding-top: max(6px, var(--safe-top)); color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .8); white-space: nowrap; pointer-events: none; }
 #level-name { font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
 #clock { font: 700 22px/1 ui-monospace, monospace; }
 #bar nav { display: flex; gap: 6px; margin-left: auto; }
-#bar button { background: var(--ink); border-color: var(--ink); color: #fff; }
+#bar button { border-radius: 99px; pointer-events: auto; }
 #pause { min-width: 72px; }
 
-#stage { position: relative; flex: 0 1 auto; background: #7c8a5b; }
-#station { display: block; width: 100%; height: auto; max-height: calc(var(--h) - 190px); }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+/* The picture keeps clear of the strips, but its scenery runs on under them. */
+#station { position: absolute; top: var(--top); left: 0; width: 100%; height: calc(100% - var(--top) - var(--dock) - 10px); overflow: visible; }
 .card, .clear { position: absolute; width: 17.5%; }
 .left { left: max(10px, var(--safe-left)); }
 .right { right: max(10px, var(--safe-right)); }
-.card { top: 10px; display: flex; flex-direction: column; padding: 8px 12px; border-radius: 6px; background: var(--panel); font-size: 14px; line-height: 1.3; }
-.card small { color: var(--sign); font-size: 13px; }
+.card { top: calc(var(--top) + 8px); display: flex; flex-direction: column; padding: 8px 12px; border-radius: 16px; font-size: 14px; line-height: 1.3; }
+.card small { color: var(--gold); font-size: 13px; }
 .card b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.card.waiting { background: #7d2a1f; }
-.clear { bottom: 10px; }
-.clear[data-state=asked], .clear[data-state=busy] { background: #6b5a1c; }
-.clear[data-state=refused] { background: #8f2a20; }
-.clear[data-state=granted] { background: var(--green); border-color: #6fd39a; }
-#message { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 58%; margin: 0; padding: 7px 16px; border-radius: 6px; background: var(--panel); text-align: center; font-size: 15px; }
+.card.waiting { background: var(--glass-red); border-color: var(--rim-red); }
+.clear { bottom: calc(var(--dock) + 12px); border-radius: 16px; }
+.clear[data-state=asked], .clear[data-state=busy] { background: var(--glass-amber); border-color: var(--gold); }
+.clear[data-state=refused] { background: var(--glass-red); border-color: var(--rim-red); }
+.clear[data-state=granted] { background: var(--glass-green); border-color: var(--rim-green); }
+#message { position: absolute; left: 50%; bottom: calc(var(--dock) + 12px); transform: translateX(-50%); width: max-content; max-width: 58%; margin: 0; padding: 7px 16px; border-radius: 20px; text-align: center; font-size: 15px; }
 #message:empty { display: none; }
-#message.refused { background: #6b5a1c; }
-#message.danger { background: var(--red); font-weight: 700; }
+#message.refused { background: rgb(180 120 5 / .6); }
+#message.danger { background: rgb(222 40 28 / .8); font-weight: 700; }
 
 .platform-name { font-size: 16px; font-weight: 700; fill: var(--ink); }
 .train-name { font-size: 14px; font-weight: 700; fill: #fff; stroke: #111; stroke-width: 3px; paint-order: stroke; text-anchor: middle; dominant-baseline: central; }
@@ -41,13 +49,12 @@ button.main { background: var(--sign); border-color: var(--sign); color: var(--i
 @keyframes flash { from { opacity: .15; } to { opacity: .95; } }
 .lamp { cursor: pointer; }
 .lamp:focus { outline: none; }
-.lamp .rim { fill: var(--ink); }
-.lamp:focus-visible .rim { fill: #fff; }
-.lamp .face { fill: var(--sign); }
-.lamp text { font-size: 15px; font-weight: 800; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.lamp .rim { fill: rgb(255 255 255 / .75); }
+.lamp:focus-visible .rim { fill: var(--sign); }
+.lamp .face { fill: rgb(24 36 30 / .72); }
+.lamp text { font-size: 15px; font-weight: 800; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .lamp text.big { font-size: 24px; }
 .lamp.taken .face { fill: var(--red); }
-.lamp.taken text, .lamp.ready text { fill: #fff; }
 .lamp.ready .face { fill: var(--green); }
 .lamp.armed .face { fill: #fff; }
 .lamp.armed text { fill: var(--ink); }
@@ -55,15 +62,18 @@ button.main { background: var(--sign); border-color: var(--sign); color: var(--i
 @keyframes shake { 25% { transform: translate(-7px, 4px); } 50% { transform: translate(6px, -4px); } 75% { transform: translate(-4px, -3px); } }
 
 #keys { display: none; }
-#board { flex: 1 1 0; overflow: auto; padding: 6px 14px 10px; }
+#board { position: absolute; inset: auto max(14px, var(--safe-right)) 14px max(14px, var(--safe-left)); max-height: 25%; overflow: auto; padding: 0 14px 6px; border-radius: 18px; background: rgb(20 32 26 / .5); }
+#board:empty { display: none; }
 table { width: 100%; border-collapse: collapse; font-size: 15px; }
-th, td { padding: 6px 10px 6px 0; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--edge); }
-th { position: sticky; top: 0; background: var(--night); color: var(--sign); font-weight: 600; }
+th, td { padding: 6px 10px 6px 0; text-align: left; white-space: nowrap; border-bottom: 1px solid rgb(255 255 255 / .18); }
+th { color: var(--gold); font-weight: 600; }
 tr.late td:last-child { color: #ff9c8f; }
-tr.done { color: #87939a; }
+tr.done { color: #b4bfb6; }
 
-dialog { width: min(680px, calc(var(--w) * 0.94)); max-height: calc(var(--h) * 0.92); overflow: auto; margin: auto; padding: 20px 24px; border: 0; border-top: 8px solid var(--sign); border-radius: 8px; background: var(--panel); color: var(--text); user-select: text; -webkit-user-select: text; }
-dialog::backdrop { background: rgb(10 13 15 / .72); }
+dialog { width: min(680px, calc(var(--w) * 0.94)); max-height: calc(var(--h) * 0.92); overflow: auto; margin: auto; padding: 20px 24px; border: 1px solid var(--rim); border-radius: 22px; background: rgb(24 36 30 / .66); box-shadow: var(--shine); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); color: var(--text); user-select: text; -webkit-user-select: text; }
+/* Glass on glass needs no second blur. */
+dialog button, dialog select, dialog .file { -webkit-backdrop-filter: none; backdrop-filter: none; }
+dialog::backdrop { background: rgb(10 16 13 / .35); }
 dialog h2 { margin: 0 0 10px; font-size: 26px; line-height: 1.1; }
 dialog h3 { margin: 16px 0 4px; font-size: 17px; }
 dialog p { margin: 0 0 10px; }
@@ -77,8 +87,8 @@ dialog footer { margin-top: 14px; }
 .levels { display: grid; gap: 8px; }
 .level { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; }
 .level strong { font-size: 17px; }
-.level .about { grid-column: 1 / -1; font-weight: 400; color: var(--soft); }
-.stars { color: var(--sign); }
+.level .about { grid-column: 1 / -1; font-weight: 400; color: #e6ece6; }
+.stars { color: var(--gold); }
 p.stars { font-size: 22px; font-weight: 700; }
 .own { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .problems { margin: 8px 0; padding: 10px 10px 10px 28px; border-radius: 6px; background: #5b241d; }
@@ -88,7 +98,7 @@ p.stars { font-size: 22px; font-weight: 700; }
 #timetable { width: min(1040px, calc(var(--w) * 0.96)); overflow: hidden; }
 #timetable[open] { display: flex; flex-direction: column; }
 #timetable .scroll { overflow: auto; }
-#timetable th { background: var(--panel); }
+#timetable th { position: sticky; top: 0; background: #2b3a31; }
 
 /* A narrow window on a computer. */
 #widen { display: none; }
@@ -101,33 +111,34 @@ p.stars { font-size: 22px; font-weight: 700; }
   :root { --w: 100dvh; --h: 100vw; --safe-top: env(safe-area-inset-right); --safe-right: env(safe-area-inset-bottom); --safe-bottom: env(safe-area-inset-left); --safe-left: env(safe-area-inset-top); }
   body { position: fixed; top: 0; left: 100vw; width: var(--w); height: var(--h); transform: rotate(90deg); transform-origin: top left; }
   /* Pop-ups sit above the page and do not turn with it. */
-  dialog { inset: 50% auto auto 50%; margin: 0; max-width: none; transform: translate(-50%, -50%) rotate(90deg); }
+  /* Turned pop-ups get no blur from the browser, so they are darker to stay readable. */
+  dialog { background: rgb(24 36 30 / .93); inset: 50% auto auto 50%; margin: 0; max-width: none; transform: translate(-50%, -50%) rotate(90deg); }
 }
 
 /* Phones held sideways: big buttons along the bottom, the timetable behind its button. */
 @media (max-height: 540px), (pointer: coarse) and (max-width: 1000px) {
+  :root { --top: calc(36px + var(--safe-top)); --dock: calc(56px + var(--safe-bottom)); }
   #board { display: none; }
+  #station { height: calc(100% - var(--top) - var(--dock)); }
   #bar { gap: 12px; padding-block: 3px; }
   #bar button { min-height: 36px; padding: 6px 10px; font-size: 13px; }
   #level-name { font-size: 15px; }
   #clock { font-size: 18px; }
   .wide { display: none; }
-  #stage { flex: 1 1 0; min-height: 0; }
-  #station { height: 100%; max-height: none; }
-  .card { top: 4px; width: 19%; padding: 4px 8px; font-size: 11px; line-height: 1.2; }
+  .card { width: 19%; padding: 4px 8px; font-size: 11px; line-height: 1.2; }
   .card small { font-size: 11px; }
   .card b { font-size: 13px; }
-  .clear { bottom: 4px; width: 19%; min-height: 44px; padding: 4px 6px; font-size: 12px; }
-  #message { bottom: 4px; padding: 4px 12px; font-size: 13px; }
+  .clear { bottom: calc(var(--dock) + 4px); width: 19%; min-height: 44px; padding: 4px 6px; font-size: 12px; }
+  #message { bottom: calc(var(--dock) + 5px); padding: 4px 12px; font-size: 13px; }
   .lamp text { font-size: 21px; }
   .lamp text.big { font-size: 32px; }
   .train-name { font-size: 19px; }
-  #keys { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; padding: 5px max(8px, var(--safe-right)) max(5px, var(--safe-bottom)) max(8px, var(--safe-left)); }
-  #keys button { min-height: 46px; padding: 0; font-size: 20px; font-weight: 800; background: var(--sign); border-color: var(--sign); color: var(--ink); }
-  #keys button:first-child, #keys button:last-child { border-radius: 23px; }
-  #keys button.taken { background: var(--red); border-color: var(--red); color: #fff; }
-  #keys button.ready { background: var(--green); border-color: #6fd39a; color: #fff; }
-  #keys button.armed { background: #fff; border-color: #fff; color: var(--ink); }
+  #keys { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; padding: 5px max(8px, var(--safe-right)) max(5px, var(--safe-bottom)) max(8px, var(--safe-left)); }
+  #keys button { min-height: 46px; padding: 0; font-size: 20px; font-weight: 800; }
+  #keys button:first-child, #keys button:last-child { border-radius: 23px; border-color: #ffd658; color: var(--gold); }
+  #keys button.taken { background: var(--glass-red); border-color: var(--rim-red); }
+  #keys button.ready { background: var(--glass-green); border-color: var(--rim-green); }
+  #keys button.armed { background: rgb(255 255 255 / .85); border-color: #fff; color: var(--ink); text-shadow: none; }
   dialog { padding: 12px 16px; font-size: 15px; }
   dialog h2 { font-size: 21px; margin-bottom: 6px; }
   dialog p { margin-bottom: 6px; }
@@ -137,3 +148,5 @@ p.stars { font-size: 22px; font-weight: 700; }
   table { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .shake, .route.setting { animation: none; } }
+/* For players who ask their device for less see-through. */
+@media (prefers-reduced-transparency: reduce) { :root { --glass: #2f3f35; --blur: none; } dialog, #board { background: #24322a; } }

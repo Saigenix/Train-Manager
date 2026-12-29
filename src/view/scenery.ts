@@ -12,6 +12,11 @@ export function drawScenery(): SVGGElement {
     const y = i % 2 ? (i * 53) % 62 : 578 + ((i * 31) % 60);
     scene.append(s('circle', { cx: (i * 397) % WORLD.width, cy: y, r: 9 + (i % 9), fill: i % 3 ? '#4e6a3b' : '#5d7a45' }));
   }
+  // More trees above and below, where the picture runs on under the controls.
+  for (let i = 0; i < 90; i++) {
+    const y = i % 2 ? -14 - ((i * 47) % 170) : 654 + ((i * 37) % 260);
+    scene.append(s('circle', { cx: (i * 613) % WORLD.width, cy: y, r: 11 + (i % 11), fill: i % 3 ? '#4e6a3b' : '#5d7a45' }));
+  }
   scene.append(s('path', {
     d: 'M-1000,245H280C380,245 370,110 470,110H1330C1430,110 1420,245 1520,245H2800V360H1520C1420,360 1430,530 1330,530H470C370,530 380,360 280,360H-1000Z',
     fill: '#8d8478',
