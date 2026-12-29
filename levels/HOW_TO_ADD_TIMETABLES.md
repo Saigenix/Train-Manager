@@ -58,9 +58,12 @@ If something is wrong, the game lists each line and its problem. Your timetable 
      "name": "Monsoon Evening",
      "description": "One short sentence for the player.",
      "difficulty": "hard",
+     "look": "monsoon",
      "timetable": "06-monsoon.csv"
    }
    ```
+
+   `look` is `dry`, `monsoon` or `evening`. A timetable you load inside the game gets its look from the difficulty: dry for easy, monsoon for medium, evening for hard.
 
 3. Run `npm test`. A scripted station master plays every level. If it fails for yours, the file has an error or the level is too hard to finish.
 

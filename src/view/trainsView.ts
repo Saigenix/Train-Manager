@@ -2,13 +2,8 @@ import { BERTH, pointAt } from '../core/layout';
 import type { Simulation } from '../core/simulation';
 import { COACH_SPACING, TRAIN_SPECS, type Train } from '../core/train';
 import { isNonStop } from '../core/types';
+import { drawCoach, type Livery } from './coach';
 import { s } from './dom';
-
-interface Livery {
-  engine: string;
-  coach: string;
-  stripe: string;
-}
 
 function liveryFor({ service }: Train): Livery {
   if (/vande bharat/i.test(service.name)) return { engine: '#1f5fa8', coach: '#f4f4f0', stripe: '#1f5fa8' };
@@ -78,16 +73,4 @@ export class TrainsView {
       label.setAttribute('y', String(pointAt(train.geometry, front).y));
     }
   }
-}
-
-function drawCoach(livery: Livery, index: number, goods: boolean): SVGGElement {
-  const engine = index === 0;
-  const body = s('rect', { x: -26, y: -10, width: 52, height: 20, rx: engine ? 6 : 2, fill: engine ? livery.engine : livery.coach, stroke: '#1b1b1b', 'stroke-width': 1.2 });
-  if (goods && !engine) return s('g', {}, body, s('rect', { x: -20, y: -6, width: 40, height: 12, fill: index % 2 ? '#23201d' : '#9c7a55' }));
-  return s('g', {},
-    body,
-    s('rect', { x: -24, y: -2, width: 48, height: 4, fill: livery.stripe, opacity: 0.8 }),
-    ...[-15, 0, 15].map((x) => s('rect', { x: x - 4, y: -6, width: 8, height: 12, fill: '#9aa5a8', opacity: 0.55 })),
-    ...(engine ? [s('circle', { cx: 23, cy: -5, r: 2, fill: '#fff6c8' }), s('circle', { cx: 23, cy: 5, r: 2, fill: '#fff6c8' })] : []),
-  );
 }

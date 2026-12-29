@@ -9,13 +9,14 @@
   --w: 100vw; --h: 100dvh; --safe-top: env(safe-area-inset-top); --safe-right: env(safe-area-inset-right); --safe-bottom: env(safe-area-inset-bottom); --safe-left: env(safe-area-inset-left); }
 * { box-sizing: border-box; min-width: 0; }
 html, body { height: 100%; }
-body { margin: 0; background: #7c8a5b; color: var(--text); font: 16px/1.45 system-ui, 'Noto Sans Devanagari', sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body { margin: 0; background: #6d7348; color: var(--text); font: 16px/1.45 system-ui, 'Noto Sans Devanagari', sans-serif; overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 button, select, .file { font: 600 15px/1.2 system-ui, sans-serif; border-radius: 14px; padding: 10px 14px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
-button, select, .file, .card, #message, #board { background: var(--glass); border: 1px solid var(--rim); color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .8); box-shadow: var(--shine); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+button, select, .file, .card, #message, #board, #status { background: var(--glass); border: 1px solid var(--rim); color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .8); box-shadow: var(--shine); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: var(--ink); text-shadow: none; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
 #bar { position: absolute; inset: 0 0 auto; z-index: 1; display: flex; align-items: center; gap: 8px 22px; padding: 6px max(14px, var(--safe-right)) 6px max(14px, var(--safe-left)); padding-top: max(6px, var(--safe-top)); color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .8); white-space: nowrap; pointer-events: none; }
+#status { display: flex; align-items: center; gap: 14px; padding: 6px 16px; border-radius: 99px; }
 #level-name { font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
 #clock { font: 700 22px/1 ui-monospace, monospace; }
 #bar nav { display: flex; gap: 6px; margin-left: auto; }
@@ -24,7 +25,7 @@ button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: v
 
 #stage { position: absolute; inset: 0; overflow: hidden; }
 /* The picture keeps clear of the strips, but its scenery runs on under them. */
-#station { position: absolute; top: var(--top); left: 0; width: 100%; height: calc(100% - var(--top) - var(--dock) - 10px); overflow: visible; }
+#station, #ground { position: absolute; top: var(--top); left: 0; width: 100%; height: calc(100% - var(--top) - var(--dock) - 10px); overflow: visible; }
 .card, .clear { position: absolute; width: 17.5%; }
 .left { left: max(10px, var(--safe-left)); }
 .right { right: max(10px, var(--safe-right)); }
@@ -41,7 +42,8 @@ button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: v
 #message.refused { background: rgb(180 120 5 / .6); }
 #message.danger { background: rgb(222 40 28 / .8); font-weight: 700; }
 
-.platform-name { font-size: 16px; font-weight: 700; fill: var(--ink); }
+#ground { will-change: transform; }
+#stage:not([data-look=evening]) .evening-only { display: none; }
 .train-name { font-size: 14px; font-weight: 700; fill: #fff; stroke: #111; stroke-width: 3px; paint-order: stroke; text-anchor: middle; dominant-baseline: central; }
 .route { fill: none; stroke: #fff; stroke-width: 7; opacity: .9; cursor: pointer; pointer-events: stroke; }
 .route.setting { animation: flash .5s steps(2, jump-none) infinite; }
@@ -58,7 +60,7 @@ button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: v
 .lamp.ready .face { fill: var(--green); }
 .lamp.armed .face { fill: #fff; }
 .lamp.armed text { fill: var(--ink); }
-.shake { animation: shake .4s 2; }
+.crashed > svg { animation: shake .4s 2; }
 @keyframes shake { 25% { transform: translate(-7px, 4px); } 50% { transform: translate(6px, -4px); } 75% { transform: translate(-4px, -3px); } }
 
 #keys { display: none; }
@@ -119,8 +121,9 @@ p.stars { font-size: 22px; font-weight: 700; }
 @media (max-height: 540px), (pointer: coarse) and (max-width: 1000px) {
   :root { --top: calc(36px + var(--safe-top)); --dock: calc(56px + var(--safe-bottom)); }
   #board { display: none; }
-  #station { height: calc(100% - var(--top) - var(--dock)); }
-  #bar { gap: 12px; padding-block: 3px; }
+  #station, #ground { height: calc(100% - var(--top) - var(--dock)); }
+  #status { gap: 9px; padding: 5px 11px; }
+  #bar { gap: 8px; padding-block: 3px; }
   #bar button { min-height: 36px; padding: 6px 10px; font-size: 13px; }
   #level-name { font-size: 15px; }
   #clock { font-size: 18px; }
@@ -147,6 +150,6 @@ p.stars { font-size: 22px; font-weight: 700; }
   .levels { grid-template-columns: 1fr 1fr; }
   table { font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) { .shake, .route.setting { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .crashed > svg, .route.setting { animation: none; } }
 /* For players who ask their device for less see-through. */
 @media (prefers-reduced-transparency: reduce) { :root { --glass: #2f3f35; --blur: none; } dialog, #board { background: #24322a; } }
