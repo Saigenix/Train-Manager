@@ -1,4 +1,4 @@
-# Pune Station Master
+# Indian Station Manager
 
 A browser game about running a busy Indian station. Bring trains in, send them out, pass the non-stop ones through the middle, and do not let them crash.
 

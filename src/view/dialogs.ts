@@ -23,7 +23,7 @@ interface Page {
 }
 
 const HELP: Page[] = [
-  { title: 'You are the station master', keys: [], text: [
+  { title: 'You are the station manager', keys: [], text: [
     'Trains come from Mumbai (left) and Daund (right). Give each train a track, then send it on its way.',
     'Every minute of delay you cause costs points. At zero points the shift is over.'] },
   { title: 'Bring a train in', keys: ['A', '1'], text: [
@@ -98,7 +98,7 @@ export class Dialogs {
       this.openHelp();
     };
     this.show(this.start,
-      h('div', { class: 'title' }, h('h1', {}, 'Pune Station Master'), h('p', {}, 'पुणे जंक्शन'),
+      h('div', { class: 'title' }, h('h1', {}, 'Indian Station Manager'), h('p', {}, 'पुणे जंक्शन'),
         h('p', {}, 'Bring the trains in. Send them out. Do not let them meet.')),
       h('div', { class: 'menu' },
         ...(playing ? [h('button', { class: 'main big', click: () => this.start.close() }, 'Continue shift')] : [

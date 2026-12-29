@@ -4,6 +4,7 @@ import type { Level } from './levels';
 export type SoundGroup = 'trains' | 'station';
 
 /** Best scores and the player's own timetables, kept in this browser only. */
+// The game's first name. Changing it would lose every player's progress.
 const KEY = 'pune-station-master';
 
 interface Saved {

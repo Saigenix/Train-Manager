@@ -4,7 +4,7 @@ What this game is, and the rules that keep it that way. Read this before you cha
 
 ## The feeling
 
-You are the station master at Pune. Too many trains, not enough tracks, and every one of them matters to somebody. The game should feel busy, fair and Indian.
+You are the station manager at Pune. Too many trains, not enough tracks, and every one of them matters to somebody. The game should feel busy, fair and Indian.
 
 - **Busy:** there is always a next decision.
 - **Fair:** when you lose, you know why, and it was your choice.
