@@ -23,6 +23,8 @@ const ACCELERATION = 0.9;
 const BRAKING = 1.1;
 const MIN_HALT = 2 * MINUTE;
 const MAX_HALT = 5 * MINUTE;
+/** A train less late than this is on time. */
+export const ON_TIME_MINUTES = 2;
 /** Trains reach the home signal this long before their arrival time. */
 const HOME_LEAD = MINUTE;
 const APPROACH_SECONDS = 2 * MINUTE;
@@ -60,6 +62,7 @@ export class Train {
   minutesLate = 0;
   /** Kept at the next station because the player has the line. */
   held = false;
+  wasHeld = false;
   /** Seconds spent waiting for what the player cannot help, which cost nothing. */
   excused = 0;
   readonly length: number;
@@ -87,6 +90,9 @@ export class Train {
   }
   get entersBy(): Side {
     return this.service.from === this.station.sides.A ? 'A' : 'B';
+  }
+  get onTime(): boolean {
+    return this.minutesLate < ON_TIME_MINUTES;
   }
   /** May run through without stopping. */
   get canRunThrough(): boolean {

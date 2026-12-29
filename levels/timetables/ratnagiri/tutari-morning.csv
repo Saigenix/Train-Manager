@@ -1,3 +1,4 @@
+# goal: on time 11003
 number,name,type,from,to,arrive,depart,track
 90501,Pawas Express,express,Goa,Mumbai,07:34,07:39,4
 G-502,Mango Goods,goods,Goa,Mumbai,07:40,07:51,8

@@ -39,7 +39,26 @@ L-02,Lonavala Local,passenger,Mumbai,PUNE,10:44,,4
 - Express and passenger trains that stop need a track with a platform.
 - All times must be on the same day. A shift cannot run past midnight.
 - One file can have up to 100 trains.
-- Empty lines, and lines that start with `#`, are ignored.
+- Empty lines, and lines that start with `#`, are ignored, except a goal.
+
+**Goal**
+
+A timetable can have one goal, which gives an extra star. Write it on a line of its own, for example at the top:
+
+```
+# goal: on time 12124
+```
+
+| Write | The player must |
+|---|---|
+| `# goal: on time 12124` | keep the train with this number on time |
+| `# goal: on time express` | keep every express on time (or `passenger`, or `goods`) |
+| `# goal: on time all` | keep every train on time |
+| `# goal: streak 5` | send 5 trains on time in a row |
+| `# goal: lose 50` | lose no more than 50 points |
+| `# goal: no danger` | never set a route that shows DANGER |
+
+On time means less than 2 minutes late. Lateness that the player did not cause does not count.
 
 ## 2a. Play it in the game (no code)
 
@@ -69,7 +88,8 @@ If something is wrong, the game lists each line and its problem. Your timetable 
 
    `look` is `dry`, `monsoon` or `evening`. A timetable you load inside the game gets its look from the difficulty: dry for easy, monsoon for medium, evening for hard.
 
-3. Run `npm test`. A scripted station master plays every level. If it fails for yours, the file has an error or the level is too hard to finish.
+3. Give it a goal, as above. The badge for a perfect shift is made by itself, and its trains join the endless mode of the station.
+4. Run `npm test`. A scripted station master plays every level and tries its goal. If it fails for yours, the file has an error, or the level or its goal is too hard.
 
 ## Difficulty
 

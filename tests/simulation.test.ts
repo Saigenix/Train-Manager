@@ -36,7 +36,7 @@ describe('moving trains', () => {
     expect(sim.execute({ kind: 'dispatch', track: 6, side: 'B' }).ok).toBe(true);
     run(sim, 5);
     expect(sim.outcome?.kind).toBe('complete');
-    expect(sim.score).toBe(1000);
+    expect(sim.lost).toBe(0);
   });
 
   test('a train cannot leave without Line Clear, or before its time', () => {
@@ -122,6 +122,6 @@ describe('scoring', () => {
     sim.execute({ kind: 'dispatch', track: 6, side: 'B' });
     run(sim, 6);
     expect(sim.outcome?.kind).toBe('complete');
-    expect(sim.score).toBe(1000);
+    expect(sim.lost).toBe(0);
   });
 });

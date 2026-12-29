@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Indian Station Manager</title>
-<meta name="claude:search" content="A browser game about running busy Indian railway stations, Pune and Ratnagiri, seen from above. The player presses junction and track buttons to bring trains in, send them out and pass non-stop trains through, without crashes or delays. Twenty levels, a full timetable, and a way to load your own timetable. A train traffic control and signalling simulator.">
+<meta name="claude:search" content="A browser game about running busy Indian railway stations, Pune and Ratnagiri, seen from above. The player presses junction and track buttons to bring trains in, send them out and pass non-stop trains through, without crashes or delays. Twenty levels with goals and badges, an endless mode, a full timetable, and a way to load your own timetable. A train traffic control and signalling simulator.">
 </head>
 <body>
 <header id="bar">
   <div id="status">
     <strong id="level-name">Indian Station Manager</strong>
     <span><span class="wide">Points </span><b id="score">1000</b></span>
+    <span id="streak" hidden>×<b></b><span class="wide"> in a row</span></span>
+    <span id="handled" hidden>Trains <b></b></span>
     <b id="clock">--:--</b>
   </div>
   <nav>
@@ -44,6 +46,7 @@
 <dialog id="result"></dialog>
 <dialog id="settings"></dialog>
 <dialog id="more"></dialog>
+<dialog id="badges"></dialog>
 <script type="module" src="/src/main.ts"></script>
 </body>
 </html>

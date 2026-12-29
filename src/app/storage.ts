@@ -1,4 +1,6 @@
+import { START_SCORE } from '../core/simulation';
 import type { Level } from './levels';
+import { starsFor } from './progress';
 
 /** Trains: horns, bells, wheels. Station: announcements and the crowd. */
 export type SoundGroup = 'trains' | 'station';
@@ -8,15 +10,22 @@ export type SoundGroup = 'trains' | 'station';
 const KEY = 'pune-station-master';
 
 interface Saved {
+  /** For an endless level this is the number of trains handled. */
   best: Record<string, number>;
+  /** Most stars for each level. Levels last played before stars were saved have none here. */
+  stars: Record<string, number>;
+  /** Levels whose goal was met. */
+  goals: Record<string, boolean>;
+  badges: string[];
   ownLevels: Level[];
   seenHelp: boolean;
   sound: boolean;
+  vibration: boolean;
   /** Loudness, 0 to 1. */
   volume: Record<SoundGroup, number>;
 }
 
-const empty = (): Saved => ({ best: {}, ownLevels: [], seenHelp: false, sound: true, volume: { trains: 1, station: 1 } });
+const empty = (): Saved => ({ best: {}, stars: {}, goals: {}, badges: [], ownLevels: [], seenHelp: false, sound: true, vibration: true, volume: { trains: 1, station: 1 } });
 
 function load(): Saved {
   try {
@@ -44,6 +53,23 @@ export const storage = {
     save();
     return true;
   },
+  /** Before bonuses, stars came from the score, and it could not go above 1000. */
+  stars: (id: string): number => saved.stars[id] ?? starsFor(START_SCORE - (saved.best[id] ?? 0)),
+  recordStars(id: string, stars: number): void {
+    // Read the old stars first: they count as much as new ones.
+    saved.stars[id] = saved.best[id] === undefined ? stars : Math.max(stars, storage.stars(id));
+    save();
+  },
+  goalMet: (id: string): boolean => saved.goals[id] === true,
+  recordGoal(id: string): void {
+    saved.goals[id] = true;
+    save();
+  },
+  hasBadge: (id: string): boolean => saved.badges.includes(id),
+  addBadge(id: string): void {
+    saved.badges.push(id);
+    save();
+  },
   get ownLevels(): readonly Level[] {
     return saved.ownLevels;
   },
@@ -53,7 +79,7 @@ export const storage = {
   },
   removeLevel(id: string): void {
     saved.ownLevels = saved.ownLevels.filter((level) => level.id !== id);
-    delete saved.best[id];
+    for (const record of [saved.best, saved.stars, saved.goals]) delete record[id];
     save();
   },
   get sound(): boolean {
@@ -61,6 +87,13 @@ export const storage = {
   },
   setSound(on: boolean): void {
     saved.sound = on;
+    save();
+  },
+  get vibration(): boolean {
+    return saved.vibration;
+  },
+  setVibration(on: boolean): void {
+    saved.vibration = on;
     save();
   },
   volume: (group: SoundGroup): number => saved.volume[group],

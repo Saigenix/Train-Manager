@@ -21,6 +21,9 @@ button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: v
 #status { display: flex; align-items: center; gap: 14px; padding: 6px 16px; border-radius: 99px; }
 #level-name { font-size: 20px; overflow: hidden; text-overflow: ellipsis; }
 #clock { font: 700 22px/1 ui-monospace, monospace; }
+/* The name gives way first; numbers and buttons are never cut. */
+#bar nav, #bar button, #status > :not(#level-name) { flex-shrink: 0; }
+#streak, #handled { color: var(--gold); font-weight: 700; }
 #bar nav { display: flex; gap: 6px; margin-left: auto; }
 #bar button { border-radius: 99px; pointer-events: auto; }
 #pause { min-width: 72px; }
@@ -53,6 +56,7 @@ button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: v
 .clear[data-state=granted] { background: var(--glass-green); border-color: var(--rim-green); }
 #message { pointer-events: none; position: absolute; left: 50%; bottom: calc(var(--dock) + 12px); transform: translateX(-50%); width: max-content; max-width: 58%; margin: 0; padding: 7px 16px; border-radius: 20px; text-align: center; font-size: 15px; }
 #message:empty { display: none; }
+#message.good { background: rgb(24 140 74 / .75); font-weight: 700; }
 #message.refused { background: rgb(180 120 5 / .6); }
 #message.danger { background: rgb(222 40 28 / .8); font-weight: 700; }
 
@@ -61,6 +65,8 @@ button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: v
 .train-name { font-size: 14px; font-weight: 700; fill: #fff; stroke: #111; stroke-width: 3px; paint-order: stroke; text-anchor: middle; dominant-baseline: central; }
 .route { fill: none; stroke: #fff; stroke-width: 7; opacity: .9; cursor: pointer; pointer-events: stroke; }
 .route.setting { animation: flash .5s steps(2, jump-none) infinite; }
+.bonus { font-size: 30px; font-weight: 800; fill: #b8ffd2; stroke: #0d3d20; stroke-width: 5px; paint-order: stroke; text-anchor: middle; animation: rise 1.6s ease-out forwards; }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } 15% { opacity: 1; } 70% { opacity: 1; } to { transform: translateY(-34px); opacity: 0; } }
 .occupied { fill: none; stroke: var(--red); stroke-width: 25; opacity: .55; pointer-events: none; }
 @keyframes flash { from { opacity: .15; } to { opacity: .95; } }
 .lamp { cursor: pointer; }
@@ -113,14 +119,28 @@ dialog footer { margin-top: 14px; }
 .level.locked .stars { color: inherit; }
 .stars, .opened { color: var(--gold); }
 p.stars { font-size: 22px; font-weight: 700; }
+p.goal { color: #ffd0a8; }
+p.goal.met { color: #a5f3c4; }
+.level .goal { color: var(--gold); }
+.level.endless { border-color: var(--gold); }
+.new-badge { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 12px; background: rgb(255 214 88 / .16); }
+.new-badge strong { color: var(--gold); }
+.points { margin-bottom: 10px; }
+.points td { white-space: normal; }
+.points td:last-child { padding-right: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.badges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 14px; padding: 0; list-style: none; }
+.badges li { display: grid; gap: 2px; padding: 8px 12px; border: 1px dashed var(--rim); border-radius: 12px; font-size: 14px; color: #c5cec7; }
+.badges .earned { border-style: solid; border-color: var(--gold); background: rgb(255 214 88 / .16); color: var(--text); }
+.badges .earned strong { color: var(--gold); }
+.hidden-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .own { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .problems { margin: 8px 0; padding: 10px 10px 10px 28px; border-radius: 6px; background: #5b241d; }
 .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .file:focus-within { outline: 3px solid #fff; }
 .file { display: inline-flex; align-items: center; }
 #timetable { width: min(1040px, calc(var(--w) * 0.96)); overflow: hidden; }
-#timetable[open], #more[open] { display: flex; flex-direction: column; }
-#more { overflow: hidden; }
+#timetable[open], #more[open], #badges[open] { display: flex; flex-direction: column; }
+#more, #badges { overflow: hidden; }
 .scroll { overflow: auto; }
 #more ul, #more ol { margin: 0 0 10px; padding-left: 22px; }
 #more .columns { margin-bottom: 10px; }
@@ -175,6 +195,8 @@ body:has(#start[open]) :is(#bar, .card, .clear, #message, #keys, #board, .lamp) 
   #level-name { font-size: 15px; }
   #clock { font-size: 18px; }
   .wide { display: none; }
+  /* The count of trains already says that this is endless mode. */
+  #status:has(#handled:not([hidden])) #level-name { display: none; }
   .card, .clear { width: 22%; }
   .card { gap: 0; padding: 3px 9px; font-size: 11px; line-height: 1.2; }
   .card small { font-size: 11px; }
@@ -212,10 +234,14 @@ body:has(#start[open]) :is(#bar, .card, .clear, #message, #keys, #board, .lamp) 
   .station img { height: 110px; }
   table { font-size: 13px; }
 }
+/* The smallest phones have no room for both counts. */
+@media (orientation: landscape) and (max-width: 700px), (orientation: portrait) and (max-height: 700px) and (pointer: coarse) {
+  #status:has(#handled:not([hidden])) #streak { display: none; }
+}
 /* Very short, such as a phone with the browser bar showing: one train fewer in each corner. */
 @media (max-height: 365px), (orientation: portrait) and (max-width: 365px) and (pointer: coarse) {
   .in .row:nth-of-type(3), .out .row:nth-of-type(2) { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .crashed > svg, .route.setting { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .crashed > svg, .route.setting, .bonus { animation: none; } }
 /* For players who ask their device for less see-through. */
 @media (prefers-reduced-transparency: reduce) { :root { --glass: #2f3f35; --blur: none; } dialog, #board { background: #24322a; } }

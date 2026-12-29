@@ -35,5 +35,5 @@ test('waiting for a line that is not clear costs no points', () => {
   expect(sim.now).toBeGreaterThan((17 * 60 + 12) * 60);
   sim.execute({ kind: 'dispatch', track: 1, side: 'B' });
   while (!sim.outcome) sim.step(0.25);
-  expect(sim.score).toBe(1000);
+  expect(sim.lost).toBe(0);
 });

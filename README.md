@@ -6,6 +6,8 @@ A browser game about running a busy Indian station. There are two stations, Pune
 
 At Pune, trains each way have their own line. At Ratnagiri, as on the real Konkan Railway, both ways share a single line, so you choose who goes first.
 
+Trains that leave on time earn bonus points, more for each one in a row. Every level has up to three stars, a goal for one more, and a badge for a perfect shift. In endless mode, trains come faster and faster until you lose.
+
 Complete a level to open the next one at that station. The four corners of the screen list the next trains, so you rarely need the full timetable.
 
 ## Run it
@@ -33,11 +35,13 @@ Keyboard: `A` `B` `1`-`9`, `M` and `D` for Line Clear on the left and right, `T`
 
 On a phone, the game is always landscape, even when rotation is locked.
 
-Your progress, sound settings and own timetables are saved in your browser only.
+On Android phones, the game buzzes for DANGER and for a waiting train. You can turn this off in Settings.
+
+Your progress, badges, settings and own timetables are saved in your browser only.
 
 ## Coming soon
 
-A station editor, to draw and play your own station.
+A station editor, to draw and play your own station. All ideas are in [Future updates](docs/FUTURE_UPDATES.md).
 
 ## Publishing
 

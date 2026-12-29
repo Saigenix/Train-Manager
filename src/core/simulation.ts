@@ -12,16 +12,34 @@ import {
 
 export const START_SCORE = 1000;
 export const UNFINISHED_PENALTY = 50;
-/** A train that leaves within this many minutes counts as on time. */
-export const ON_TIME_MINUTES = 5;
+/** For a train on time, more for each one in a row. */
+const BONUS_FIRST = 10;
+const BONUS_STEP = 5;
+const BONUS_MOST = 30;
+/** How far ahead an endless timetable is known. */
+export const FEED_AHEAD = 30 * MINUTE;
 const POINTS_MOVE_SECONDS = 10;
 const QUEUE_GAP = 60;
 const REFUSAL_REASONS = ['a goods train is in the way', 'workers are on the track', 'there are cattle on the track', 'a signal has failed there'];
 const OVERTIME = 30 * MINUTE;
 
+/**
+ * Why points were lost. signal: no track in time. held: kept at the next station
+ * because the player had the single line. lineClear: ready, but no Line Clear.
+ * platform: ready, with nothing in the way. unfinished: still here at the end.
+ */
+export type Cause = 'signal' | 'held' | 'lineClear' | 'platform' | 'unfinished';
+
+/** Gives trains as the shift goes on, so that it has no end. */
+export interface TrainFeed {
+  /** The trains, not given before, that come up to this time. */
+  upTo(time: number): Service[];
+}
+
 export type SimulationEvent =
   | { kind: 'message'; text: string }
   | { kind: 'train'; what: 'waiting' | 'departed' }
+  | { kind: 'bonus'; train: Train; points: number; streak: number }
   | { kind: 'ended'; outcome: Outcome };
 
 /**
@@ -31,23 +49,39 @@ export type SimulationEvent =
  */
 export class Simulation {
   now: number;
+  /** Starts at 1000, grows with bonuses and shrinks with delays. At 0 the shift is lost. */
   score = START_SCORE;
+  bonus = 0;
+  /** Trains on time in a row, up to now and at best. */
+  streak = 0;
+  bestStreak = 0;
+  /** Routes set although the game showed DANGER. */
+  dangers = 0;
+  readonly lostTo: Record<Cause, number> = { signal: 0, held: 0, lineClear: 0, platform: 0, unfinished: 0 };
   outcome: Outcome | null = null;
+  /** Grows during an endless shift. */
   readonly trains: Train[];
   readonly lineClear: Record<Side, LineClear>;
   readonly endsAt: number;
   private readonly listeners: ((event: SimulationEvent) => void)[] = [];
 
-  constructor(services: Service[], private readonly difficulty: Difficulty, private readonly random: () => number, readonly station: Station = PUNE) {
-    this.trains = services.map((service) => {
-      const late = service.from !== station.home && random() < difficulty.lateChance;
-      return new Train(service, late ? (1 + Math.floor(random() * difficulty.lateMaxMinutes)) * MINUTE : 0, station);
-    });
+  constructor(services: Service[], private readonly difficulty: Difficulty, private readonly random: () => number, readonly station: Station = PUNE, private readonly feed: TrainFeed | null = null) {
+    this.trains = services.map((service) => this.makeTrain(service));
     const block = () => new LineClear(difficulty, random);
     this.lineClear = { A: block(), B: block() };
     this.now = Math.max(0, Math.min(...services.map((s) => (s.arrive === null ? s.depart! - 10 * MINUTE : s.arrive - 4 * MINUTE))));
-    this.endsAt = Math.max(...services.map((s) => s.depart ?? s.arrive!)) + OVERTIME;
+    this.endsAt = feed ? Infinity : Math.max(...services.map((s) => s.depart ?? s.arrive!)) + OVERTIME;
     this.placeFirstTrains();
+  }
+
+  /** Points lost to delay. */
+  get lost(): number {
+    return Object.values(this.lostTo).reduce((sum, points) => sum + points, 0);
+  }
+
+  /** Trains sent on their way, or brought to their last platform. */
+  get handled(): number {
+    return this.trains.filter((train) => train.finished).length;
   }
 
   on(listener: (event: SimulationEvent) => void): void {
@@ -67,6 +101,7 @@ export class Simulation {
   step(seconds: number): void {
     if (this.outcome) return;
     this.now += seconds;
+    if (this.feed) this.trains.push(...this.feed.upTo(this.now + FEED_AHEAD).map((service) => this.makeTrain(service)));
     this.updateLineClear(seconds);
     for (const train of this.trains) this.updateTrain(train, seconds);
     this.chargeDelays();
@@ -94,7 +129,7 @@ export class Simulation {
       : this.junctionDanger(train, side, track);
     train.useTrack(track);
     train.arrival = { side, readyAt: this.now + POINTS_MOVE_SECONDS, released: false };
-    return accept(`${name}: route set to track ${track}.`, danger);
+    return this.setRoute(`${name}: route set to track ${track}.`, danger);
   }
 
   private dispatch(track: TrackId, side: Side): CommandResult {
@@ -116,7 +151,13 @@ export class Simulation {
     const danger = this.junctionDanger(train, side, track);
     if (!toYard) this.lineClear[side].use();
     train.departure = { side, readyAt: this.now + POINTS_MOVE_SECONDS, released: false };
-    return accept(`${name}: route set from track ${track} to ${toYard ? 'the yard' : this.station.sides[side]}.`, danger);
+    return this.setRoute(`${name}: route set from track ${track} to ${toYard ? 'the yard' : this.station.sides[side]}.`, danger);
+  }
+
+  private setRoute(message: string, danger: string | null): CommandResult {
+    if (!danger) return accept(message);
+    this.dangers++;
+    return { ok: true, warning: true, message: `DANGER! ${danger}. ${message}` };
   }
 
   private askLineClear(side: Side): CommandResult {
@@ -134,7 +175,7 @@ export class Simulation {
 
   /** Takes back a route while the train can still stop at the signal. */
   private cancel(trainNumber: string): CommandResult {
-    const train = this.trains.find((t) => t.service.number === trainNumber);
+    const train = this.trains.find((t) => t.active && t.service.number === trainNumber);
     if (!train) return refuse('No such train.');
     const { name } = train.service;
     const front = train.position + train.brakingDistance;
@@ -237,14 +278,17 @@ export class Simulation {
     }
     if (train.state === 'arriving' && !leaving && train.position >= starter - 0.5) {
       train.stand(this.now);
-      if (train.endsHere) train.finished = true;
+      if (train.endsHere) this.finish(train);
       this.say(`${train.service.name} has arrived on track ${train.track}.`);
     }
     if (leaving && train.state !== 'leaving' && train.position > (train.state === 'standing' ? 0 : starter)) {
       train.state = 'leaving';
       this.emit({ kind: 'train', what: 'departed' });
-      train.finished = true;
-      if (!train.endsHere) this.lineClear[train.departure!.side].trainEntered(this.now);
+      // A train that ends here was finished when it arrived, and the yard needs no Line Clear.
+      if (!train.endsHere) {
+        this.finish(train);
+        this.lineClear[train.departure!.side].trainEntered(this.now);
+      }
     }
     if (train.arrival && !train.arrival.released && train.state !== 'approaching' && train.tail > berthStart) train.arrival.released = true;
     if (train.state === 'standing' && train.arrival) train.arrival.released = true;
@@ -263,6 +307,7 @@ export class Simulation {
     const open = !this.lineClear[side].taken(this.now) && !this.trains.some((t) => t.active && t.departure?.side === side);
     if (!open && !train.held) this.say(`${train.service.name} is held at the next station: you have the line at ${side}.`);
     train.held = !open;
+    if (!open) train.wasHeld = true;
     return open;
   }
 
@@ -289,9 +334,27 @@ export class Simulation {
     for (const train of this.trains) {
       if (train.finished) continue;
       const minutes = Math.max(train.minutesLate, Math.floor((this.now - train.dueAt) / MINUTE));
-      this.lose((minutes - train.minutesLate) * TRAIN_SPECS[train.service.type].pointsPerMinute * this.difficulty.penalty);
+      this.lose((minutes - train.minutesLate) * TRAIN_SPECS[train.service.type].pointsPerMinute * this.difficulty.penalty, this.causeOfDelay(train));
       train.minutesLate = minutes;
     }
+  }
+
+  private causeOfDelay(train: Train): Cause {
+    // A train that came in late is not ready on time either, so what kept it out is still the cause.
+    if (train.state !== 'standing' || this.now < train.readyAt) return train.wasHeld && train.state !== 'waiting' ? 'held' : 'signal';
+    const allowed = train.departure !== null || train.endsHere || this.lineClear[train.leavesBy].state === 'granted';
+    return allowed ? 'platform' : 'lineClear';
+  }
+
+  private finish(train: Train): void {
+    train.finished = true;
+    this.streak = train.onTime ? this.streak + 1 : 0;
+    if (!train.onTime) return;
+    this.bestStreak = Math.max(this.bestStreak, this.streak);
+    const points = Math.min(BONUS_MOST, BONUS_FIRST + BONUS_STEP * (this.streak - 1));
+    this.bonus += points;
+    this.score += points;
+    this.emit({ kind: 'bonus', train, points, streak: this.streak });
   }
 
   private checkEnd(): void {
@@ -302,11 +365,11 @@ export class Simulation {
       return;
     }
     const unfinished = this.trains.filter((train) => !train.finished).length;
-    if (unfinished && this.now < this.endsAt) {
+    if ((this.feed || unfinished) && this.now < this.endsAt) {
       if (this.score === 0) this.end({ kind: 'dismissed' });
       return;
     }
-    this.lose(unfinished * UNFINISHED_PENALTY);
+    this.lose(unfinished * UNFINISHED_PENALTY, 'unfinished');
     this.end(this.score === 0 ? { kind: 'dismissed' } : { kind: 'complete' });
   }
 
@@ -321,8 +384,16 @@ export class Simulation {
     }
   }
 
-  private lose(points: number): void {
-    this.score = Math.max(0, this.score - points);
+  private lose(points: number, cause: Cause): void {
+    const taken = Math.min(this.score, points);
+    this.score -= taken;
+    this.lostTo[cause] += taken;
+  }
+
+  private makeTrain(service: Service): Train {
+    const { random, difficulty, station } = this;
+    const late = service.from !== station.home && random() < difficulty.lateChance;
+    return new Train(service, late ? (1 + Math.floor(random() * difficulty.lateMaxMinutes)) * MINUTE : 0, station);
   }
 
   private end(outcome: Outcome): void {
@@ -342,5 +413,4 @@ export class Simulation {
 const outsideHome = (train: Train): boolean =>
   (train.state === 'approaching' || train.state === 'waiting') && train.position <= train.geometry.home + 1;
 const refuse = (message: string): CommandResult => ({ ok: false, message });
-const accept = (message: string, danger: string | null = null): CommandResult =>
-  danger ? { ok: true, warning: true, message: `DANGER! ${danger}. ${message}` } : { ok: true, message };
+const accept = (message: string): CommandResult => ({ ok: true, message });

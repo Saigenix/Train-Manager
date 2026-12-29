@@ -1,8 +1,12 @@
-import { LEVELS, levelsAt, stationOf, type Level } from '../app/levels';
+import { BADGES, type Badge } from '../app/badges';
+import { endlessAt, LEVELS, levelsAt, stationOf, type Level } from '../app/levels';
 import { isOpen } from '../app/progress';
+import { completed, type Result } from '../app/results';
+import { goalOf } from '../app/shift';
 import { storage, type SoundGroup } from '../app/storage';
 import { DIFFICULTIES, type DifficultyName } from '../core/difficulty';
-import { ON_TIME_MINUTES, START_SCORE, type Simulation } from '../core/simulation';
+import { goalText, parseGoal } from '../core/goals';
+import { START_SCORE, type Simulation } from '../core/simulation';
 import { PUNE, STATIONS, type Station } from '../core/stations';
 import { parseTimetable, TimetableError } from '../core/timetable';
 import type { Outcome } from '../core/types';
@@ -10,6 +14,8 @@ import puneSmall from '../ground/small/pune.webp';
 import ratnagiriSmall from '../ground/small/ratnagiri.webp';
 import { byId, h } from './dom';
 import { knowMore } from './knowMore';
+import { CAUSE_TEXT, TIP_TEXT } from './resultText';
+import { canVibrate } from './vibration';
 import { plannedTime, trainTable } from './trainText';
 
 const MAX_FILE_BYTES = 100_000;
@@ -19,10 +25,10 @@ const ABOUT: Record<Station['id'], { picture: string; text: string }> = {
   ratnagiri: { picture: ratnagiriSmall, text: '4 platforms, 9 tracks. One line for both directions.' },
 };
 
-export function starsFor(score: number): string {
-  const stars = score >= START_SCORE * 0.9 ? 3 : score >= START_SCORE * 0.7 ? 2 : score > 0 ? 1 : 0;
-  return '★'.repeat(stars) + '☆'.repeat(3 - stars);
-}
+const MOST_STARS = 3;
+
+/** Such as ★★☆, and ★★☆ +★ once the goal is met. */
+const starText = (stars: number, goalMet: boolean): string => '★'.repeat(stars) + '☆'.repeat(MOST_STARS - stars) + (goalMet ? ' +★' : '');
 
 interface Page {
   title: string;
@@ -33,7 +39,9 @@ interface Page {
 const HELP: Page[] = [
   { title: 'You are the station manager', keys: [], text: [
     'Trains come from the left and from the right. Give each train a track, then send it on its way.',
-    'Every minute of delay you cause costs points. At zero points the shift is over.'] },
+    'Every minute of delay you cause costs points. At zero points the shift is over.',
+    'A train less than 2 minutes late is on time and earns a bonus. The bonus grows with every train on time in a row.',
+    'Complete a level for up to three stars. Meet its goal for one more.'] },
   { title: 'Bring a train in', keys: ['A', '1'], text: [
     'Press the junction where the train is, then a track. A is on the left, B on the right.',
     'Trains that stop need a track beside a platform. The top corners list the next trains, each with its time and planned track. Red means it is waiting for you.'] },
@@ -61,14 +69,18 @@ interface Actions {
   playing(): boolean;
   setSound(on: boolean): void;
   setVolume(group: SoundGroup, volume: number): void;
+  setVibration(on: boolean): void;
   /** Play a short piece, so the player hears the new loudness. */
   tryOut(group: SoundGroup): void;
 }
 
-const completed = (id: string) => storage.best(id) !== undefined;
 const idsAt = (station: Station) => levelsAt(station).map((level) => level.id);
 const levelOpen = (level: Level) => isOpen(idsAt(stationOf(level)), level.id, completed);
 const countDone = (station: Station) => `${idsAt(station).filter(completed).length} of ${idsAt(station).length} completed`;
+
+const badgeItem = ({ name, about }: Badge, earned: boolean) =>
+  h('li', { class: earned ? 'earned' : '' }, h('strong', {}, `${earned ? '★' : '☆'} ${name}`), h('span', {}, about),
+    ...(earned ? [h('span', { class: 'hidden-text' }, 'Earned')] : []));
 
 /** All pop-ups. The game stands still while one is open. */
 export class Dialogs {
@@ -79,9 +91,10 @@ export class Dialogs {
   private readonly levels = byId<HTMLDialogElement>('levels');
   private readonly timetable = byId<HTMLDialogElement>('timetable');
   private readonly result = byId<HTMLDialogElement>('result');
+  private readonly badges = byId<HTMLDialogElement>('badges');
 
   private readonly stations = byId<HTMLDialogElement>('stations');
-  private readonly all = [this.start, this.stations, this.help, this.levels, this.timetable, this.result, this.settings, this.more];
+  private readonly all = [this.start, this.stations, this.help, this.levels, this.timetable, this.result, this.settings, this.more, this.badges];
   /** The station whose levels are shown. */
   private station = PUNE;
   /** The level a new player goes to once the first help is closed. */
@@ -111,11 +124,12 @@ export class Dialogs {
       h('div', { class: 'menu' },
         ...(playing ? [h('button', { class: 'main big', click: () => this.start.close() }, 'Continue shift')] : []),
         h('button', { class: playing ? 'across' : 'main big', click: () => this.openStations() }, playing ? 'Change station' : 'Play',
-          h('small', {}, `${STATIONS.length} stations, ${LEVELS.length} levels`)),
+          h('small', {}, `${STATIONS.length} stations, ${LEVELS.length} levels, endless mode`)),
         h('button', { click: () => this.openHelp() }, 'How to play'),
+        h('button', { click: () => this.openBadges() }, `Badges ${BADGES.filter(({ id }) => storage.hasBadge(id)).length} of ${BADGES.length}`),
         h('button', { click: () => this.openSettings() }, 'Settings'),
         h('button', { click: () => this.openMore() }, 'Know more'),
-        h('button', { disabled: true }, 'Station editor', h('small', {}, 'Coming soon'))));
+        h('button', { class: 'across', disabled: true }, 'Station editor', h('small', {}, 'Coming soon'))));
     // Not on a button, so no focus ring greets the player.
     this.start.focus();
   }
@@ -139,16 +153,29 @@ export class Dialogs {
       input.addEventListener('change', () => actions.tryOut(group));
       return h('div', { class: 'setting' }, h('label', { for: input.id }, label), input);
     };
-    const toggle = h('button', { role: 'switch', 'aria-checked': String(storage.sound), 'aria-labelledby': 'sound-label', id: 'sound', click: () => {
-      actions.setSound(!storage.sound);
-      this.openSettings();
-      byId('sound').focus();
-    } }, storage.sound ? 'On' : 'Off');
+    const toggle = (id: string, label: string, on: boolean, set: (on: boolean) => void) => h('div', { class: 'setting' },
+      h('span', { id: `${id}-label` }, label),
+      h('button', { role: 'switch', 'aria-checked': String(on), 'aria-labelledby': `${id}-label`, id, click: () => {
+        set(!on);
+        this.openSettings();
+        byId(id).focus();
+      } }, on ? 'On' : 'Off'));
     this.show(this.settings,
       h('header', {}, h('h2', {}, 'Settings'), this.closeButton(this.settings)),
-      h('div', { class: 'setting' }, h('span', { id: 'sound-label' }, 'Sound'), toggle),
+      toggle('sound', 'Sound', storage.sound, actions.setSound),
       slider('trains', 'Trains: horns, bells, wheels'),
-      slider('station', 'Station: announcements, crowd'));
+      slider('station', 'Station: announcements, crowd'),
+      ...(canVibrate() ? [toggle('vibration', 'Vibration: DANGER, waiting trains', storage.vibration, actions.setVibration)] : []));
+  }
+
+  openBadges(): void {
+    const groups = [...new Set(BADGES.map((badge) => badge.group))];
+    this.show(this.badges,
+      h('header', {}, h('h2', {}, 'Badges'), this.closeButton(this.badges)),
+      h('div', { class: 'scroll', tabindex: 0 }, ...groups.flatMap((group) => [
+        h('h3', {}, group),
+        h('ul', { class: 'badges' }, ...BADGES.filter((badge) => badge.group === group).map((badge) => badgeItem(badge, storage.hasBadge(badge.id)))),
+      ])));
   }
 
   openMore(): void {
@@ -185,6 +212,7 @@ export class Dialogs {
         h('button', { click: () => { this.openStations(); this.levels.close(); } }, 'Stations'), this.closeButton(this.levels)),
       h('p', {}, `Complete a level to open the next one. ${countDone(station)}.`),
       h('div', { class: 'levels' }, ...levelsAt(station).map((level, i) => this.levelButton(level, `${i + 1}. `)),
+        this.levelButton(endlessAt(station), ''),
         ...storage.ownLevels.filter((level) => stationOf(level) === station).map((level) => h('div', { class: 'own' }, this.levelButton(level, ''),
           h('button', { 'aria-label': `Remove ${level.name}`, click: () => { storage.removeLevel(level.id); this.openLevels(); } }, 'Remove')))),
       h('h3', {}, `Your own timetable for ${station.name}`),
@@ -194,47 +222,57 @@ export class Dialogs {
         h('button', { click: () => { this.openHelp(); } }, 'How to play')));
   }
 
-  openTimetable(sim: Simulation): void {
-    const trains = [...sim.trains].sort((a, b) => plannedTime(a) - plannedTime(b));
+  openTimetable(sim: Simulation, goal: string | null): void {
+    // An endless shift would make the list endless too.
+    const trains = sim.trains.filter((t) => sim.endsAt !== Infinity || t.state !== 'gone').sort((a, b) => plannedTime(a) - plannedTime(b));
     this.show(this.timetable,
       h('header', {}, h('h2', {}, 'Timetable'), this.closeButton(this.timetable)),
+      ...(goal ? [h('p', { class: 'goal' }, `Goal: ${goal}.`)] : []),
       h('div', { class: 'scroll', tabindex: 0 }, trainTable(sim, trains)));
   }
 
-  openResult(sim: Simulation, level: Level, outcome: Outcome): void {
-    const won = outcome.kind === 'complete';
-    const first = won && !completed(level.id);
-    const record = won && storage.recordScore(level.id, sim.score);
-    const onTime = sim.trains.filter((t) => t.finished && t.minutesLate < ON_TIME_MINUTES).length;
+  openResult(sim: Simulation, level: Level, outcome: Outcome, { won, record, stars, goal, badges, report, next }: Result): void {
+    const onTime = sim.trains.filter((t) => t.finished && t.onTime).length;
     const worst = sim.trains.filter((t) => t.minutesLate > 0).sort((a, b) => b.minutesLate - a.minutesLate).slice(0, 3);
-    const here = levelsAt(stationOf(level));
-    const place = here.indexOf(level);
-    const next = place < 0 ? undefined : here[place + 1];
+    const best = record ? ' (new best)' : '';
 
-    const title = { complete: 'Shift complete', dismissed: 'You lost the shift', crash: 'Trains crashed' }[outcome.kind];
+    const title = { complete: 'Shift complete', dismissed: level.endless ? 'The endless shift is over' : 'You lost the shift', crash: 'Trains crashed' }[outcome.kind];
     const story = outcome.kind === 'crash'
       ? `${outcome.trains[0]} and ${outcome.trains[1]} hit each other. The station is closed.`
-      : won ? `${onTime} of ${sim.trains.length} trains were on time.` : 'Too many delays. You have no points left.';
+      : level.endless && !sim.handled ? 'No train was sent on its way.'
+      : won || level.endless ? `${onTime} of ${won ? sim.trains.length : sim.handled} trains were on time.` : 'Too many delays. You have no points left.';
+    const row = (name: string, points: number) => h('tr', {}, h('td', {}, name), h('td', {}, points > 0 ? `+${points}` : `−${-points}`));
     this.show(this.result,
       h('h2', {}, title),
-      ...(won ? [h('p', { class: 'stars' }, `${starsFor(sim.score)}  ${sim.score} points${record ? ' (new best)' : ''}`)] : []),
+      ...(level.endless ? [h('p', { class: 'stars' }, `${sim.handled} trains handled${best}`)] : []),
+      ...(won ? [h('p', { class: 'stars' }, `${starText(stars, goal?.met ?? false)}  ${sim.score} points${best}`)] : []),
       h('p', {}, story),
-      ...(first && next ? [h('p', { class: 'opened' }, `You opened level ${place + 2}: ${next.name}.`)] : []),
+      ...(goal && outcome.kind !== 'crash' ? [h('p', { class: goal.met ? 'goal met' : 'goal' }, `${goal.met ? 'Goal met' : 'Goal missed'}: ${goal.text}.`)] : []),
+      ...badges.map((badge) => h('p', { class: 'new-badge' }, h('strong', {}, `New badge: ${badge.name}`), ` ${badge.about}`)),
+      ...(next?.opened ? [h('p', { class: 'opened' }, `You opened level ${next.place}: ${next.level.name}.`)] : []),
+      h('table', { class: 'points' }, h('tbody', {},
+        row('Start', START_SCORE),
+        ...(sim.bonus ? [row(`On-time bonus, best streak ${sim.bestStreak}`, sim.bonus)] : []),
+        ...report.losses.map(({ cause, points }) => row(CAUSE_TEXT[cause], -points)))),
       ...(worst.length ? [h('p', {}, `Longest delays: ${worst.map((t) => `${t.service.name} ${t.minutesLate} min`).join(', ')}.`)] : []),
+      h('p', { class: 'tip' }, h('strong', {}, 'Tip: '), TIP_TEXT[report.tip]),
       h('footer', {},
         h('button', { click: () => { this.result.close(); this.openLevels(); } }, 'Levels'),
-        h('button', { class: won && next ? '' : 'main', click: () => { this.result.close(); this.actions.restart(); } }, won ? 'Play again' : 'Restart'),
-        ...(won && next ? [h('button', { class: 'main', click: () => { this.result.close(); this.play(next); } }, 'Next level')] : [])));
+        h('button', { class: won && next ? '' : 'main', click: () => { this.result.close(); this.actions.restart(); } }, won || level.endless ? 'Play again' : 'Restart'),
+        ...(won && next ? [h('button', { class: 'main', click: () => { this.result.close(); this.play(next.level); } }, 'Next level')] : [])));
   }
 
   private levelButton(level: Level, prefix: string): HTMLButtonElement {
     const best = storage.best(level.id);
     const open = levelOpen(level);
     const about = open ? level.description : `Complete level ${idsAt(stationOf(level)).indexOf(level.id)} to open this one.`;
-    return h('button', { class: `level${open ? '' : ' locked'}`, disabled: !open, click: () => this.choose(level) },
+    const goal = open && goalOf(level);
+    const record = level.endless ? `${best} trains` : `${starText(storage.stars(level.id), storage.goalMet(level.id))} ${best}`;
+    return h('button', { class: `level${open ? '' : ' locked'}${level.endless ? ' endless' : ''}`, disabled: !open, click: () => this.choose(level) },
       h('strong', {}, prefix + level.name),
-      h('span', { class: 'stars' }, !open ? 'Locked' : best === undefined ? level.difficulty : `${starsFor(best)} ${best}`),
-      h('span', { class: 'about' }, about));
+      h('span', { class: 'stars' }, !open ? 'Locked' : best === undefined ? (level.endless ? 'endless' : level.difficulty) : record),
+      h('span', { class: 'about' }, about),
+      ...(goal ? [h('span', { class: 'about goal' }, `Goal: ${goalText(goal, parseTimetable(level.csv, stationOf(level)))}`)] : []));
   }
 
   private async loadFile(input: HTMLInputElement, difficulty: DifficultyName): Promise<void> {
@@ -243,7 +281,9 @@ export class Dialogs {
     if (file.size > MAX_FILE_BYTES) return this.openLevels(['The file is too big for a timetable.']);
     try {
       const csv = await file.text();
-      const trains = parseTimetable(csv, this.station).length;
+      const services = parseTimetable(csv, this.station);
+      parseGoal(csv, services);
+      const trains = services.length;
       const name = file.name.replace(/\.[^.]*$/, '').slice(0, 40) || 'My timetable';
       storage.addLevel({ id: `own-${Date.now()}`, station: this.station.id, name, description: `Your timetable, ${trains} trains, ${difficulty}.`, difficulty, csv });
       this.openLevels();

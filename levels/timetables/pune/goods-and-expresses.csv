@@ -1,3 +1,4 @@
+# goal: on time 11301
 number,name,type,from,to,arrive,depart,track
 G-521,Oil Goods,goods,Daund,Mumbai,11:03,11:20,7
 90121,Krishna Express,express,Mumbai,Daund,11:04,11:09,1

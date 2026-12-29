@@ -1,3 +1,4 @@
+# goal: on time goods
 number,name,type,from,to,arrive,depart,track
 P-481,Khed Passenger,passenger,Mumbai,Goa,15:12,15:17,1
 G-482,Fish Goods,goods,Goa,Mumbai,15:14,15:27,8
