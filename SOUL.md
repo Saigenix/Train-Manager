@@ -18,7 +18,7 @@ You are the station master at Pune. Too many trains, not enough tracks, and ever
 4. **No silent refusal.** Every button press gets a clear answer.
 5. **You pay only for delay you cause.** A train that comes late on its own costs nothing for that.
 6. **What you see is what collides.** Drawing and crash checks use the same curves.
-7. **It works on a phone held sideways,** by touch, and on a computer by keyboard.
+7. **It works on a phone, always in landscape,** by touch, and on a computer by keyboard.
 
 ## Architecture
 

@@ -9,7 +9,7 @@ import { Hud } from './view/hud';
 import { StationView } from './view/stationView';
 
 /** Joins the parts together. Nothing else knows about all of them. */
-const portrait = matchMedia('(orientation: portrait) and (max-width: 700px)');
+const tooNarrow = matchMedia('(orientation: portrait) and (max-width: 700px) and (pointer: fine)');
 const CRASH_PAUSE_MS = 1400;
 const END_PAUSE_MS = 600;
 
@@ -37,7 +37,7 @@ const game: Game = new Game({
     station.draw(sim, blend, armed);
     hud.draw(sim, now, armed);
   },
-  covered: () => dialogs.open || portrait.matches,
+  covered: () => dialogs.open || tooNarrow.matches,
 });
 
 const hud = new Hud(game);

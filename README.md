@@ -26,7 +26,7 @@ npm run build      # make the finished game in dist/
 
 Keyboard: `A` `B` `1`-`8`, `M` and `D` for Line Clear from Mumbai and Daund, `T` timetable, `P` pause.
 
-On a phone, hold it sideways.
+On a phone, the game is always landscape, even when rotation is locked.
 
 ## Publishing
 
