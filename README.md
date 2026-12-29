@@ -2,6 +2,8 @@
 
 A browser game about running a busy Indian station. Bring trains in, send them out, pass the non-stop ones through the middle, and do not let them crash.
 
+**Play it:** https://saigenix.github.io/Train-Manager/
+
 ## Run it
 
 Needs Node.js 22 or later.
@@ -25,6 +27,10 @@ npm run build      # make the finished game in dist/
 Keyboard: `A` `B` `1`-`8`, `M` and `D` for Line Clear from Mumbai and Daund, `T` timetable, `P` pause.
 
 On a phone, hold it sideways.
+
+## Publishing
+
+GitHub Actions tests and builds every pull request. When `main` changes, it also publishes the game to GitHub Pages.
 
 ## More
 
