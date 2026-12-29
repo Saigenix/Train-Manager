@@ -1,6 +1,7 @@
 import { GAME_SECONDS_PER_SECOND, type Game, type Tone } from '../app/game';
 import type { Button } from '../core/panel';
 import type { Simulation } from '../core/simulation';
+import { comingIn, goingOut, type NextTrain } from '../core/nextTrains';
 import { formatClock, MINUTE } from '../core/time';
 import { isNonStop, SIDE_NAME, type Side } from '../core/types';
 import { byId, h, setText } from './dom';
@@ -9,6 +10,9 @@ import { plannedTime, trainTable } from './trainText';
 
 const BUTTONS: Button[] = ['A', 1, 2, 3, 4, 5, 6, 7, 8, 'B'];
 const BOARD_AHEAD = 20 * MINUTE;
+/** How many trains the corner lists show. More would cover the tracks. */
+const COMING_SHOWN = 3;
+const GOING_SHOWN = 2;
 const REFRESH_MS = 200;
 
 /** Text and buttons around the station picture. */
@@ -52,7 +56,8 @@ export class Hud {
     setText(byId('pause'), this.game.paused ? 'Play' : 'Pause');
     for (const side of ['A', 'B'] as const) {
       this.drawLineClear(sim, side);
-      this.drawArrivals(sim, side);
+      this.drawNext(`in-${side}`, `In from ${SIDE_NAME[side]}`, comingIn(sim, side).slice(0, COMING_SHOWN));
+      this.drawNext(`out-${side}`, `Out to ${SIDE_NAME[side]}`, goingOut(sim, side).slice(0, GOING_SHOWN));
     }
     this.drawBoard(sim);
   }
@@ -68,13 +73,22 @@ export class Hud {
     setText(button, `${text} (${SIDE_NAME[side]})`);
   }
 
-  private drawArrivals(sim: Simulation, side: Side): void {
-    const next = sim.nextArrival(side);
-    const others = sim.trains.filter((t) => t !== next && t.inbound && !t.arrival && t.entersBy === side).length;
-    const kind = !next ? '' : isNonStop(next.service) ? 'non-stop' : next.startsHere ? 'from the yard' : next.service.type;
-    setText(byId(`next-${side}`), next ? next.service.name : 'No train');
-    setText(byId(`plan-${side}`), next ? `Track ${next.service.track}, ${kind}${others ? `, +${others} more` : ''}` : '');
-    byId(`card-${side}`).classList.toggle('waiting', next?.state === 'waiting');
+  /** A corner list. Rebuilt only when something in it changed. */
+  private drawNext(id: string, title: string, trains: NextTrain[]): void {
+    const list = byId(id);
+    const key = trains.map(({ train, at, state }) => `${train.service.number} ${state} ${train.track} ${formatClock(at)}`).join() || 'none';
+    if (list.dataset.key === key) return;
+    list.dataset.key = key;
+    const rows = trains.map(({ train, at, state }) => {
+      const toYard = id.startsWith('out') && train.endsHere;
+      return h('div', { class: `row ${state}` },
+        h('time', {}, formatClock(at)),
+        h('b', {}, train.service.name),
+        ...(isNonStop(train.service) ? [h('i', { role: 'img', 'aria-label': 'non-stop' }, '»')] : []),
+        ...(toYard ? [h('i', {}, 'yard')] : []),
+        h('span', { 'aria-label': `track ${train.track ?? train.service.track}` }, String(train.track ?? train.service.track)));
+    });
+    list.replaceChildren(h('small', {}, title), ...(rows.length ? rows : [h('div', { class: 'row' }, 'No more trains')]));
   }
 
   /** Rebuilt only when something in it changed. */

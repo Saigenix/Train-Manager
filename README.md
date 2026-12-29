@@ -1,8 +1,10 @@
-# Pune Station Master
+# Indian Station Manager
 
 A browser game about running a busy Indian station. Bring trains in, send them out, pass the non-stop ones through the middle, and do not let them crash.
 
 **Play it:** https://saigenix.github.io/Train-Manager/
+
+Complete a level to open the next one. The four corners of the screen list the next trains, so you rarely need the full timetable.
 
 ## Run it
 
@@ -27,6 +29,12 @@ npm run build      # make the finished game in dist/
 Keyboard: `A` `B` `1`-`8`, `M` and `D` for Line Clear from Mumbai and Daund, `T` timetable, `P` pause.
 
 On a phone, the game is always landscape, even when rotation is locked.
+
+Your progress, sound settings and own timetables are saved in your browser only.
+
+## Coming soon
+
+A station editor, to draw and play your own station.
 
 ## Publishing
 
