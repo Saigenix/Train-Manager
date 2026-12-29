@@ -46,12 +46,12 @@ L-02,Lonavala Local,passenger,Mumbai,PUNE,10:44,,4
 2. Under **Your own timetable**, choose easy, medium or hard.
 3. Press **Load a timetable** and choose your file.
 
-If something is wrong, the game lists each line and its problem. Your timetable is saved only in that browser.
+If something is wrong, the game lists each line and its problem. Your timetable is saved only in that browser, and is never locked.
 
 ## 2b. Add it to the game for everyone
 
 1. Put the file in `levels/timetables/`, for example `06-monsoon.csv`.
-2. Add it to the list in `levels/levels.json`. The game shows the levels in this order.
+2. Add it to the list in `levels/levels.json`. The game shows the levels in this order, and completing one opens the next, so put harder ones later.
 
    ```json
    {

@@ -114,6 +114,14 @@ export class Train {
       ? arrive + this.lateBy
       : Math.max(depart, arrive + this.lateBy + this.haltSeconds + MINUTE);
   }
+  /** When the timetable, and any late running, bring the train here. */
+  get expectedArrival(): number {
+    return this.appearsAt + APPROACH_SECONDS + HOME_LEAD;
+  }
+  /** When it should leave, for its next station or for the yard. */
+  get expectedDeparture(): number {
+    return this.endsHere ? this.service.arrive! + this.lateBy + UNLOAD_SECONDS : this.plannedDueAt;
+  }
   /** Still on its platform track, or booked to it. */
   get occupiedTrack(): TrackId | null {
     const cleared = this.state === 'leaving' && this.tail > this.geometry.starter + 20;

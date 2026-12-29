@@ -1,5 +1,8 @@
 import type { Level } from './levels';
 
+/** Trains: horns, bells, wheels. Station: announcements and the crowd. */
+export type SoundGroup = 'trains' | 'station';
+
 /** Best scores and the player's own timetables, kept in this browser only. */
 const KEY = 'pune-station-master';
 
@@ -8,9 +11,11 @@ interface Saved {
   ownLevels: Level[];
   seenHelp: boolean;
   sound: boolean;
+  /** Loudness, 0 to 1. */
+  volume: Record<SoundGroup, number>;
 }
 
-const empty = (): Saved => ({ best: {}, ownLevels: [], seenHelp: false, sound: true });
+const empty = (): Saved => ({ best: {}, ownLevels: [], seenHelp: false, sound: true, volume: { trains: 1, station: 1 } });
 
 function load(): Saved {
   try {
@@ -55,6 +60,11 @@ export const storage = {
   },
   setSound(on: boolean): void {
     saved.sound = on;
+    save();
+  },
+  volume: (group: SoundGroup): number => saved.volume[group],
+  setVolume(group: SoundGroup, volume: number): void {
+    saved.volume[group] = volume;
     save();
   },
   get seenHelp(): boolean {

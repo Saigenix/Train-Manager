@@ -19,7 +19,7 @@ const game: Game = new Game({
     station.reset();
     station.show(lookOf(level));
     hud.reset(level.name);
-    hud.say(`${level.name}: watch the corner cards for trains.`, 'info');
+    hud.say(`${level.name}: the corners show the next trains.`, 'info');
   },
   message: (text, tone) => hud.say(text, tone),
   train: (what) => void sounds.play(what === 'departed' ? 'horn' : 'chime'),
@@ -45,10 +45,23 @@ const game: Game = new Game({
   covered: () => dialogs.open || tooNarrow.matches,
 });
 
-const sounds = new Sounds(storage.sound);
+const sounds = new Sounds(storage.sound, { trains: storage.volume('trains'), station: storage.volume('station') });
 const hud = new Hud(game);
 const station = new StationView(byId('stage'), byId<SVGSVGElement>('station'), byId<SVGSVGElement>('ground'), (button) => game.press(button), (number) => game.cancelRoute(number));
-const dialogs = new Dialogs({ play, restart: () => { if (game.level) play(game.level); }, hasGame: () => game.sim !== null });
+const dialogs = new Dialogs({
+  play,
+  restart: () => { if (game.level) play(game.level); },
+  playing: () => game.sim !== null && !game.sim.outcome,
+  setSound(on) {
+    storage.setSound(on);
+    sounds.setEnabled(on);
+  },
+  setVolume(group, volume) {
+    storage.setVolume(group, volume);
+    sounds.setVolume(group, volume);
+  },
+  tryOut: (group) => void sounds.tryOut(group),
+});
 
 function play(level: Level): void {
   goLandscape();
@@ -67,14 +80,7 @@ const togglePause = () => { game.paused = !game.paused; };
 const showTimetable = () => { if (game.sim) dialogs.openTimetable(game.sim); };
 byId('pause').addEventListener('click', togglePause);
 byId('speed').addEventListener('click', () => game.changeSpeed());
-const soundButton = byId('sound');
-const labelSound = () => { soundButton.textContent = storage.sound ? 'Sound on' : 'Sound off'; };
-labelSound();
-soundButton.addEventListener('click', () => {
-  storage.setSound(!storage.sound);
-  sounds.setEnabled(storage.sound);
-  labelSound();
-});
+byId('show-settings').addEventListener('click', () => dialogs.openSettings());
 byId('show-timetable').addEventListener('click', showTimetable);
 byId('show-help').addEventListener('click', () => dialogs.openHelp());
 byId('show-levels').addEventListener('click', () => dialogs.openLevels());
@@ -96,8 +102,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 station.show(lookOf(LEVELS[0]));
-if (storage.seenHelp) dialogs.openLevels();
-else dialogs.openHelp();
+dialogs.openStart();
 
 requestAnimationFrame(function loop(now) {
   game.frame(now);
