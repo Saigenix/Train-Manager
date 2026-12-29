@@ -1,0 +1,15 @@
+number,name,type,from,to,arrive,depart,track
+L-11,Lonavala Local,passenger,PUNE,Mumbai,,06:35,5
+P-31,Daund Passenger,passenger,PUNE,Daund,,06:38,3
+90111,Krishna Express,express,Mumbai,Daund,06:40,06:45,1
+L-12,Lonavala Local,passenger,Mumbai,PUNE,06:47,,4
+90112,Bhima Non-stop,express,Daund,Mumbai,06:49,06:49,6
+P-32,Satara Passenger,passenger,Daund,Mumbai,06:53,06:58,8
+G-511,Sugar Goods,goods,Mumbai,Daund,06:55,07:05,2
+90113,Mutha Express,express,Mumbai,Daund,07:01,07:06,3
+12124,Deccan Queen,express,PUNE,Mumbai,,07:15,5
+L-13,Lonavala Local,passenger,Mumbai,PUNE,07:10,,1
+90114,Sinhagad Non-stop,express,Daund,Mumbai,07:20,07:20,6
+P-33,Daund Passenger,passenger,Daund,Mumbai,07:22,07:27,8
+90115,Sahyadri Express,express,Mumbai,Daund,07:24,07:29,3
+L-14,Lonavala Local,passenger,PUNE,Mumbai,,07:35,5

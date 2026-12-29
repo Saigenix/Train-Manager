@@ -98,7 +98,7 @@ describe('crashes', () => {
 });
 
 test('a fast train outside the station keeps behind a slow one', () => {
-  const sim = start(['7,Slow,goods,Mumbai,Daund,17:10,17:10,2', '8,Fast,express,Mumbai,Daund,17:11,17:16,3']);
+  const sim = start(['7,Slow,goods,Mumbai,Daund,17:10,17:10,2', '8,Fast,express,Mumbai,Daund,17:10,17:15,3']);
   while (train(sim, '8').state === 'scheduled') sim.step(0.25);
   sim.execute({ kind: 'receive', side: 'A', track: 2 });
   sim.execute({ kind: 'receive', side: 'A', track: 3 });

@@ -1,0 +1,9 @@
+number,name,type,from,to,arrive,depart,track
+L-01,Lonavala Local,passenger,PUNE,Mumbai,,10:06,5
+90101,Sahyadri Express,express,Mumbai,Daund,10:08,10:13,1
+90102,Deccan Non-stop,express,Daund,Mumbai,10:17,10:17,6
+P-21,Daund Passenger,passenger,Mumbai,Daund,10:21,10:26,3
+G-501,Oil Goods,goods,Daund,Mumbai,10:26,10:36,7
+90103,Bhima Express,express,Daund,Mumbai,10:33,10:38,5
+90104,Mula Non-stop,express,Mumbai,Daund,10:39,10:39,2
+L-02,Lonavala Local,passenger,Mumbai,PUNE,10:44,,4

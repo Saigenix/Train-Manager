@@ -16,6 +16,6 @@ export type DifficultyName = 'easy' | 'medium' | 'hard';
 
 export const DIFFICULTIES: Record<DifficultyName, Difficulty> = {
   easy: { lateChance: 0, lateMaxMinutes: 0, lineClearSeconds: 15, lineClearLastsSeconds: 0, penalty: 1 },
-  medium: { lateChance: 0.25, lateMaxMinutes: 4, lineClearSeconds: 30, lineClearLastsSeconds: 6 * MINUTE, penalty: 2 },
-  hard: { lateChance: 0.45, lateMaxMinutes: 7, lineClearSeconds: 40, lineClearLastsSeconds: 4 * MINUTE, penalty: 3 },
+  medium: { lateChance: 0.25, lateMaxMinutes: 4, lineClearSeconds: 30, lineClearLastsSeconds: 6 * MINUTE, penalty: 3 },
+  hard: { lateChance: 0.45, lateMaxMinutes: 7, lineClearSeconds: 40, lineClearLastsSeconds: 4 * MINUTE, penalty: 4 },
 };

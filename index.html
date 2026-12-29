@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pune Station Master</title>
+<meta name="claude:search" content="A browser game about running a busy Indian railway station, seen from above. The player presses junction and track buttons to bring trains in, send them out and pass non-stop trains through, without crashes or delays. Five levels, a full timetable, and a way to load your own timetable. A train traffic control and signalling simulator.">
+</head>
+<body>
+<header id="bar">
+  <strong id="level-name">Pune Station Master</strong>
+  <span><span class="wide">Points </span><b id="score">1000</b></span>
+  <b id="clock">--:--</b>
+  <nav>
+    <button id="pause">Pause</button>
+    <button id="speed" aria-label="Game speed">1x</button>
+    <button id="show-timetable">Timetable</button>
+    <button id="show-levels">Levels</button>
+    <button id="show-help" aria-label="How to play">Help</button>
+  </nav>
+</header>
+<main id="stage">
+  <svg id="station" role="group" aria-label="Pune station from above"></svg>
+  <section id="card-A" class="card left"><small>At A, from Mumbai</small><b id="next-A">No train</b><span id="plan-A"></span></section>
+  <section id="card-B" class="card right"><small>At B, from Daund</small><b id="next-B">No train</b><span id="plan-B"></span></section>
+  <button id="clear-A" class="clear left">Ask Line Clear (Mumbai)</button>
+  <button id="clear-B" class="clear right">Ask Line Clear (Daund)</button>
+  <p id="message" role="status"></p>
+</main>
+<div id="keys"></div>
+<section id="board" aria-label="Next trains"></section>
+<div id="turn"><b>Turn your phone sideways</b><span>The station needs a wide screen.</span></div>
+<dialog id="help"></dialog>
+<dialog id="levels"></dialog>
+<dialog id="timetable"></dialog>
+<dialog id="result"></dialog>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

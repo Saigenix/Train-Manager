@@ -1,6 +1,6 @@
 # Pune Station Master Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** A browser game where the player routes trains through Pune station, with levels made from timetable files.
 
@@ -44,24 +44,24 @@
 
 ### Task 1: Core rules
 
-- [ ] Write tests for timetable, panel and simulation; run `npm test`; expect failures for missing behaviour
-- [ ] Implement `src/core`; run `npm test`; expect all to pass
-- [ ] Commit
+- [x] Write tests for timetable, panel and simulation; run `npm test`; expect failures for missing behaviour
+- [x] Implement `src/core`; run `npm test`; expect all to pass
+- [x] Commit
 
 ### Task 2: Levels
 
 Consumes `parseTimetable`, `Simulation`. Produces `LEVELS: Level[]` with `{id, name, description, difficulty, csv}`.
 
-- [ ] Write a test that plays every level with a scripted station master that avoids warned routes: no crash, all trains handled, score above 0
-- [ ] Write `levels.json`, five timetables and `HOW_TO_ADD_TIMETABLES.md`; expect the test to pass
-- [ ] Commit
+- [x] Write a test that plays every level with a scripted station master that avoids warned routes: no crash, all trains handled, score above 0
+- [x] Write `levels.json`, five timetables and `HOW_TO_ADD_TIMETABLES.md`; expect the test to pass
+- [x] Commit
 
 ### Task 3: Screen
 
-- [ ] Build the view and app; `npm run build` passes
-- [ ] In a browser check: A, 6, B runs a train through; a crash shows the lost screen and Restart works; own timetable loads and a bad one lists its problems; 844x390 and 667x375 touch layouts; portrait message
-- [ ] Commit
+- [x] Build the view and app; `npm run build` passes
+- [x] In a browser check: A, 6, B runs a train through; a crash shows the lost screen and Restart works; own timetable loads and a bad one lists its problems; 844x390 and 667x375 touch layouts; portrait message
+- [x] Commit
 
 ### Task 4: SOUL.md, README, final review
 
-- [ ] Write both, run tests and build, review the whole branch, push
+- [x] Write both, run tests and build, review the whole branch, push

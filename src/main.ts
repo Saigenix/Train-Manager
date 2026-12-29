@@ -1,0 +1,85 @@
+import './style.css';
+import { Game } from './app/game';
+import type { Level } from './app/levels';
+import { storage } from './app/storage';
+import type { TrackId } from './core/types';
+import { Dialogs } from './view/dialogs';
+import { byId } from './view/dom';
+import { Hud } from './view/hud';
+import { StationView } from './view/stationView';
+
+/** Joins the parts together. Nothing else knows about all of them. */
+const portrait = matchMedia('(orientation: portrait) and (max-width: 700px)');
+const CRASH_PAUSE_MS = 1400;
+const END_PAUSE_MS = 600;
+
+const game: Game = new Game({
+  started(_sim, level) {
+    station.reset();
+    hud.reset(level.name);
+    hud.say(`${level.name}: watch the corner cards for trains.`, 'info');
+  },
+  message: (text, tone) => hud.say(text, tone),
+  ended(outcome) {
+    const { sim, level } = game;
+    if (outcome.kind === 'crash') {
+      hud.say('CRASH!', 'danger');
+      station.showCrash(outcome.at);
+    }
+    setTimeout(() => {
+      // The player may already have started another shift.
+      if (game.sim === sim) dialogs.openResult(sim!, level!, outcome);
+    }, outcome.kind === 'crash' ? CRASH_PAUSE_MS : END_PAUSE_MS);
+  },
+  draw(sim, blend) {
+    const now = performance.now();
+    const armed = game.panel.armedButton(now);
+    station.draw(sim, blend, armed);
+    hud.draw(sim, now, armed);
+  },
+  covered: () => dialogs.open || portrait.matches,
+});
+
+const hud = new Hud(game);
+const station = new StationView(byId<SVGSVGElement>('station'), (button) => game.press(button), (number) => game.cancelRoute(number));
+const dialogs = new Dialogs({ play, restart: () => game.restart(), hasGame: () => game.sim !== null });
+
+function play(level: Level): void {
+  goLandscape();
+  game.start(level);
+}
+
+/** Phones only, and only where the browser allows it. */
+function goLandscape(): void {
+  if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return;
+  const orientation = screen.orientation as ScreenOrientation & { lock?(to: string): Promise<void> };
+  document.documentElement.requestFullscreen?.().then(() => orientation.lock?.('landscape')).catch(() => {});
+}
+
+const togglePause = () => { game.paused = !game.paused; };
+const showTimetable = () => { if (game.sim) dialogs.openTimetable(game.sim); };
+byId('pause').addEventListener('click', togglePause);
+byId('speed').addEventListener('click', () => game.changeSpeed());
+byId('show-timetable').addEventListener('click', showTimetable);
+byId('show-help').addEventListener('click', () => dialogs.openHelp());
+byId('show-levels').addEventListener('click', () => dialogs.openLevels());
+
+addEventListener('keydown', (event) => {
+  if (dialogs.open || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+  const key = event.key.toLowerCase();
+  if (key >= '1' && key <= '8' && key.length === 1) game.press(Number(key) as TrackId);
+  else if (key === 'a' || key === 'b') game.press(key.toUpperCase() as 'A' | 'B');
+  else if (key === 'm') game.askLineClear('A');
+  else if (key === 'd') game.askLineClear('B');
+  else if (key === 't') showTimetable();
+  else if (key === 'p') togglePause();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && game.sim && !game.sim.outcome) game.paused = true; });
+
+if (storage.seenHelp) dialogs.openLevels();
+else dialogs.openHelp();
+
+requestAnimationFrame(function loop(now) {
+  game.frame(now);
+  requestAnimationFrame(loop);
+});

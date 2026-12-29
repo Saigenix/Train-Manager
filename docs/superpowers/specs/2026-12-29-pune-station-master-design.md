@@ -121,7 +121,7 @@ Published times to use in the evening levels: Jhelum 11077 departs 17:20, Azad H
 
 ## Screen
 
-Top-down picture: grass, ballast, sleepers and rails, platform roofs, passengers, the station building, and coaches that bend through curves. Over it: buttons A and B, track buttons 1–8, signals. Around it: clock with pause, 1x, 2x and 4x speed; messages; Line Clear; and a train board with planned time, expected delay, track and status. Clicking a train highlights it on the board. Every button also works from the keyboard.
+Top-down picture: grass, ballast, sleepers and rails, platform roofs, passengers, the station building, and coaches that bend through curves. Over it: buttons A and B, track buttons 1–8, signals. Around it: clock with pause, 1x, 2x and 4x speed; messages; Line Clear; and a train board with planned time, expected delay, track and status. A standing train shows its name on its roof. Every button also works from the keyboard.
 
 At 1x, one real second is ten game seconds. **(call)**
 
