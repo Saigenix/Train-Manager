@@ -210,9 +210,11 @@ export class Dialogs {
     this.show(this.levels,
       h('header', {}, h('h2', {}, station.name),
         h('button', { click: () => { this.openStations(); this.levels.close(); } }, 'Stations'), this.closeButton(this.levels)),
+      h('h3', {}, 'Endless mode'),
+      this.levelButton(endlessAt(station), ''),
+      h('h3', {}, 'Levels'),
       h('p', {}, `Complete a level to open the next one. ${countDone(station)}.`),
       h('div', { class: 'levels' }, ...levelsAt(station).map((level, i) => this.levelButton(level, `${i + 1}. `)),
-        this.levelButton(endlessAt(station), ''),
         ...storage.ownLevels.filter((level) => stationOf(level) === station).map((level) => h('div', { class: 'own' }, this.levelButton(level, ''),
           h('button', { 'aria-label': `Remove ${level.name}`, click: () => { storage.removeLevel(level.id); this.openLevels(); } }, 'Remove')))),
       h('h3', {}, `Your own timetable for ${station.name}`),
@@ -267,10 +269,10 @@ export class Dialogs {
     const open = levelOpen(level);
     const about = open ? level.description : `Complete level ${idsAt(stationOf(level)).indexOf(level.id)} to open this one.`;
     const goal = open && goalOf(level);
-    const record = level.endless ? `${best} trains` : `${starText(storage.stars(level.id), storage.goalMet(level.id))} ${best}`;
+    const record = level.endless ? `Best: ${best} trains` : `${starText(storage.stars(level.id), storage.goalMet(level.id))} ${best}`;
     return h('button', { class: `level${open ? '' : ' locked'}${level.endless ? ' endless' : ''}`, disabled: !open, click: () => this.choose(level) },
       h('strong', {}, prefix + level.name),
-      h('span', { class: 'stars' }, !open ? 'Locked' : best === undefined ? (level.endless ? 'endless' : level.difficulty) : record),
+      h('span', { class: 'stars' }, !open ? 'Locked' : best === undefined ? (level.endless ? 'No record yet' : level.difficulty) : record),
       h('span', { class: 'about' }, about),
       ...(goal ? [h('span', { class: 'about goal' }, `Goal: ${goalText(goal, parseTimetable(level.csv, stationOf(level)))}`)] : []));
   }
