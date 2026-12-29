@@ -6,6 +6,7 @@ import type { TrackId } from './core/types';
 import { Dialogs } from './view/dialogs';
 import { byId } from './view/dom';
 import { Hud } from './view/hud';
+import { Sounds } from './view/sounds';
 import { StationView } from './view/stationView';
 
 /** Joins the parts together. Nothing else knows about all of them. */
@@ -20,11 +21,13 @@ const game: Game = new Game({
     hud.say(`${level.name}: watch the corner cards for trains.`, 'info');
   },
   message: (text, tone) => hud.say(text, tone),
+  train: (what) => void sounds.play(what === 'departed' ? 'horn' : 'chime'),
   ended(outcome) {
     const { sim, level } = game;
     if (outcome.kind === 'crash') {
       hud.say('CRASH!', 'danger');
       station.showCrash(outcome.at);
+      sounds.crash();
     }
     setTimeout(() => {
       // The player may already have started another shift.
@@ -36,16 +39,19 @@ const game: Game = new Game({
     const armed = game.panel.armedButton(now);
     station.draw(sim, blend, armed);
     hud.draw(sim, now, armed);
+    sounds.update(sim, !game.paused && !dialogs.open);
   },
   covered: () => dialogs.open || tooNarrow.matches,
 });
 
+const sounds = new Sounds(storage.sound);
 const hud = new Hud(game);
 const station = new StationView(byId<SVGSVGElement>('station'), (button) => game.press(button), (number) => game.cancelRoute(number));
-const dialogs = new Dialogs({ play, restart: () => game.restart(), hasGame: () => game.sim !== null });
+const dialogs = new Dialogs({ play, restart: () => { if (game.level) play(game.level); }, hasGame: () => game.sim !== null });
 
 function play(level: Level): void {
   goLandscape();
+  sounds.startShift();
   game.start(level);
 }
 
@@ -60,6 +66,14 @@ const togglePause = () => { game.paused = !game.paused; };
 const showTimetable = () => { if (game.sim) dialogs.openTimetable(game.sim); };
 byId('pause').addEventListener('click', togglePause);
 byId('speed').addEventListener('click', () => game.changeSpeed());
+const soundButton = byId('sound');
+const labelSound = () => { soundButton.textContent = storage.sound ? 'Sound on' : 'Sound off'; };
+labelSound();
+soundButton.addEventListener('click', () => {
+  storage.setSound(!storage.sound);
+  sounds.setEnabled(storage.sound);
+  labelSound();
+});
 byId('show-timetable').addEventListener('click', showTimetable);
 byId('show-help').addEventListener('click', () => dialogs.openHelp());
 byId('show-levels').addEventListener('click', () => dialogs.openLevels());
@@ -74,7 +88,11 @@ addEventListener('keydown', (event) => {
   else if (key === 't') showTimetable();
   else if (key === 'p') togglePause();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden && game.sim && !game.sim.outcome) game.paused = true; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game.sim && !game.sim.outcome) game.paused = true;
+  if (document.hidden) sounds.silence();
+  else sounds.wake();
+});
 
 if (storage.seenHelp) dialogs.openLevels();
 else dialogs.openHelp();

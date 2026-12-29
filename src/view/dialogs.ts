@@ -37,7 +37,8 @@ const HELP: Page[] = [
   { title: 'Trains can crash', keys: [], text: [
     'A red track button means the track is taken. If a message says DANGER, two trains may meet. If they touch, you lose.',
     'Tap the white route line to cancel it while the train can still stop.',
-    'Best practice: tracks 1 to 4 for Daund trains, 5 to 8 for Mumbai trains. Then two trains can use a junction together.'] },
+    'Best practice: tracks 1 to 4 for Daund trains, 5 to 8 for Mumbai trains. Then two trains can use a junction together.',
+    'Sounds are real recordings from Indian stations, by arundasstp (CC BY 4.0), egovind and TRP on freesound.org.'] },
 ];
 
 /** All pop-ups. The game stands still while one is open. */

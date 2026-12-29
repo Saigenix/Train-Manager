@@ -18,7 +18,10 @@ const QUEUE_GAP = 60;
 const REFUSAL_REASONS = ['a goods train is in the way', 'workers are on the track', 'there are cattle on the track', 'a signal has failed there'];
 const OVERTIME = 30 * MINUTE;
 
-export type SimulationEvent = { kind: 'message'; text: string } | { kind: 'ended'; outcome: Outcome };
+export type SimulationEvent =
+  | { kind: 'message'; text: string }
+  | { kind: 'train'; what: 'waiting' | 'departed' }
+  | { kind: 'ended'; outcome: Outcome };
 
 /**
  * The whole game without a screen. The view sends commands and reads the public
@@ -191,7 +194,10 @@ export class Simulation {
 
     if (outsideHome(train) && !train.arrival) {
       const stopped = train.speed === 0;
-      if (stopped && train.state === 'approaching') this.say(`${train.service.name} is waiting at ${train.entersBy}.`);
+      if (stopped && train.state === 'approaching') {
+        this.say(`${train.service.name} is waiting at ${train.entersBy}.`);
+        this.emit({ kind: 'train', what: 'waiting' });
+      }
       train.state = stopped ? 'waiting' : 'approaching';
     } else if (entering && (train.state === 'approaching' || train.state === 'waiting')) {
       train.state = 'arriving';
@@ -203,6 +209,7 @@ export class Simulation {
     }
     if (leaving && train.state !== 'leaving' && train.position > (train.state === 'standing' ? 0 : starter)) {
       train.state = 'leaving';
+      this.emit({ kind: 'train', what: 'departed' });
       train.finished = true;
       if (!train.endsHere) this.lineClear[train.departure!.side].trainEntered(this.now);
     }
@@ -273,11 +280,15 @@ export class Simulation {
 
   private end(outcome: Outcome): void {
     this.outcome = outcome;
-    for (const listener of this.listeners) listener({ kind: 'ended', outcome });
+    this.emit({ kind: 'ended', outcome });
   }
 
   private say(text: string): void {
-    for (const listener of this.listeners) listener({ kind: 'message', text });
+    this.emit({ kind: 'message', text });
+  }
+
+  private emit(event: SimulationEvent): void {
+    for (const listener of this.listeners) listener(event);
   }
 }
 

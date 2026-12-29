@@ -36,6 +36,7 @@ GitHub Actions tests and builds every pull request. When `main` changes, it also
 
 - [Add your own timetable](levels/HOW_TO_ADD_TIMETABLES.md)
 - [SOUL.md](SOUL.md): what the game is, its architecture and rules
+- [Sound credits](src/sounds/CREDITS.md)
 - [Design](docs/superpowers/specs/2026-12-29-pune-station-master-design.md)
 
 Published train times come from public timetable sites and may be out of date. Trains numbered 90xxx, `L-`, `P-` and `G-` are made up. This is a game, not a guide to travel or to railway safety.
