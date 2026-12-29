@@ -1,0 +1,19 @@
+number,name,type,from,to,arrive,depart,track
+G-521,Oil Goods,goods,Daund,Mumbai,11:03,11:20,7
+90121,Krishna Express,express,Mumbai,Daund,11:04,11:09,1
+90122,Bhima Non-stop,express,Daund,Mumbai,11:08,11:08,6
+P-41,Satara Passenger,passenger,Mumbai,Daund,11:09,11:14,3
+G-522,Cement Goods,goods,Mumbai,Daund,11:13,11:28,2
+90123,Mula Express,express,Daund,Mumbai,11:14,11:19,5
+P-42,Daund Passenger,passenger,Daund,Mumbai,11:19,11:24,8
+90124,Mutha Express,express,Mumbai,Daund,11:21,11:26,1
+90125,Sinhagad Non-stop,express,Daund,Mumbai,11:28,11:28,6
+L-21,Lonavala Local,passenger,Mumbai,PUNE,11:30,,4
+G-523,Car Carrier,goods,Daund,Mumbai,11:32,11:44,7
+90126,Sahyadri Express,express,Mumbai,Daund,11:35,11:39,3
+90127,Indapur Express,express,Daund,Mumbai,11:37,11:42,5
+11301,Udyan Express,express,Mumbai,Daund,11:40,11:45,1
+P-43,Daund Passenger,passenger,Daund,Mumbai,11:43,11:48,8
+90128,Deccan Non-stop,express,Mumbai,Daund,11:49,11:49,2
+G-524,Onion Goods,goods,Mumbai,Daund,11:52,12:02,2
+90129,Bhima Express,express,Daund,Mumbai,11:53,11:58,5

@@ -1,0 +1,274 @@
+import { findCollision } from './collision';
+import type { Difficulty } from './difficulty';
+import { linesUsed, TRACKS, trackById } from './layout';
+import { LineClear } from './lineClear';
+import { formatClock, MINUTE } from './time';
+import { Train, TRAIN_SPECS } from './train';
+import {
+  needsPlatform, SIDE_NAME,
+  type Command, type CommandResult, type Outcome, type Service, type Side, type TrackId,
+} from './types';
+
+export const START_SCORE = 1000;
+export const UNFINISHED_PENALTY = 50;
+/** A train that leaves within this many minutes counts as on time. */
+export const ON_TIME_MINUTES = 5;
+const POINTS_MOVE_SECONDS = 10;
+const QUEUE_GAP = 60;
+const OVERTIME = 30 * MINUTE;
+
+export type SimulationEvent = { kind: 'message'; text: string } | { kind: 'ended'; outcome: Outcome };
+
+/**
+ * The whole game without a screen. The view sends commands and reads the public
+ * fields; it never changes them. The same timetable, random numbers, commands and
+ * steps always give the same result.
+ */
+export class Simulation {
+  now: number;
+  score = START_SCORE;
+  outcome: Outcome | null = null;
+  readonly trains: Train[];
+  readonly lineClear: Record<Side, LineClear>;
+  readonly endsAt: number;
+  private readonly listeners: ((event: SimulationEvent) => void)[] = [];
+
+  constructor(services: Service[], private readonly difficulty: Difficulty, random: () => number) {
+    this.trains = services.map((service) => {
+      const late = service.from !== 'PUNE' && random() < difficulty.lateChance;
+      return new Train(service, late ? (1 + Math.floor(random() * difficulty.lateMaxMinutes)) * MINUTE : 0);
+    });
+    const block = () => new LineClear(difficulty.lineClearSeconds, difficulty.lineClearLastsSeconds);
+    this.lineClear = { A: block(), B: block() };
+    this.now = Math.max(0, Math.min(...services.map((s) => (s.arrive === null ? s.depart! - 10 * MINUTE : s.arrive - 4 * MINUTE))));
+    this.endsAt = Math.max(...services.map((s) => s.depart ?? s.arrive!)) + OVERTIME;
+    this.placeFirstTrains();
+  }
+
+  on(listener: (event: SimulationEvent) => void): void {
+    this.listeners.push(listener);
+  }
+
+  execute(command: Command): CommandResult {
+    if (this.outcome) return refuse('The shift is over.');
+    switch (command.kind) {
+      case 'receive': return this.receive(command.side, command.track);
+      case 'dispatch': return this.dispatch(command.track, command.side);
+      case 'askLineClear': return this.askLineClear(command.side);
+      case 'cancel': return this.cancel(command.trainNumber);
+    }
+  }
+
+  step(seconds: number): void {
+    if (this.outcome) return;
+    this.now += seconds;
+    this.updateLineClear();
+    for (const train of this.trains) this.updateTrain(train, seconds);
+    this.chargeDelays();
+    this.checkEnd();
+  }
+
+  /** The next train that can be given a track at this junction. */
+  nextArrival(side: Side): Train | undefined {
+    return this.trains
+      .filter((t) => (t.state === 'approaching' || t.state === 'waiting') && !t.arrival && t.entersBy === side)
+      .sort((a, b) => b.position - a.position)[0];
+  }
+
+  // Commands
+
+  private receive(side: Side, track: TrackId): CommandResult {
+    const train = this.nextArrival(side);
+    if (!train) return refuse(`No train is waiting at ${side}.`);
+    const { name } = train.service;
+    if (needsPlatform(train.service) && trackById(track).platform === null) {
+      return refuse(`${name} must stop, and track ${track} has no platform.`);
+    }
+    const danger = this.trains.some((other) => other !== train && other.occupiedTrack === track)
+      ? `Track ${track} is occupied`
+      : this.junctionDanger(train, side, track);
+    train.useTrack(track);
+    train.arrival = { side, readyAt: this.now + POINTS_MOVE_SECONDS, released: false };
+    return accept(`${name}: route set to track ${track}.`, danger);
+  }
+
+  private dispatch(track: TrackId, side: Side): CommandResult {
+    const train = this.trains.find((t) => t.track === track && t.active && !t.departure);
+    if (!train) return refuse(`No train on track ${track}.`);
+    const { name } = train.service;
+    if (train.leavesBy !== side) return refuse(`${name} leaves by ${train.leavesBy}, not ${side}.`);
+    if (!train.canRunThrough && this.now < train.readyAt) {
+      return refuse(
+        train.state === 'standing' ? `${name} is ready at ${formatClock(train.readyAt + 59)}.` : `${name} has not arrived yet.`,
+      );
+    }
+    const toYard = train.endsHere;
+    if (!toYard && this.lineClear[side].state !== 'granted') {
+      return refuse(`Ask the ${SIDE_NAME[side]} side for Line Clear first.`);
+    }
+    const danger = this.junctionDanger(train, side, track);
+    if (!toYard) this.lineClear[side].use();
+    train.departure = { side, readyAt: this.now + POINTS_MOVE_SECONDS, released: false };
+    return accept(`${name}: route set from track ${track} to ${toYard ? 'the yard' : SIDE_NAME[side]}.`, danger);
+  }
+
+  private askLineClear(side: Side): CommandResult {
+    if (this.lineClear[side].ask(this.now)) return accept(`Line Clear asked from the ${SIDE_NAME[side]} side.`);
+    return refuse(this.lineClear[side].state === 'asked' ? 'Already asked. Wait for the answer.' : 'You already have Line Clear.');
+  }
+
+  /** Takes back a route while the train can still stop at the signal. */
+  private cancel(trainNumber: string): CommandResult {
+    const train = this.trains.find((t) => t.service.number === trainNumber);
+    if (!train) return refuse('No such train.');
+    const { name } = train.service;
+    const front = train.position + train.brakingDistance;
+    if (train.departure && train.state !== 'leaving' && front <= train.geometry.starter + 1) {
+      if (!train.endsHere) this.lineClear[train.departure.side].giveBack(this.now);
+      train.departure = null;
+      return accept(`${name}: departure route cancelled.`);
+    }
+    if (train.arrival && !train.departure && front <= train.geometry.home + 1) {
+      train.arrival = null;
+      train.track = null;
+      return accept(`${name}: arrival route cancelled.`);
+    }
+    return refuse(`${name}: too late to cancel.`);
+  }
+
+  private junctionDanger(train: Train, side: Side, track: TrackId): string | null {
+    const wanted = linesUsed(train.direction, track);
+    const busy = this.trains.some((other) => {
+      if (other === train || !other.active || other.track === null) return false;
+      const uses = [other.arrival, other.departure].some((route) => route && !route.released && route.side === side);
+      return uses && linesUsed(other.direction, other.track).some((line) => wanted.includes(line));
+    });
+    return busy ? `Junction ${side} is in use` : null;
+  }
+
+  // Each step
+
+  private updateLineClear(): void {
+    for (const side of ['A', 'B'] as const) {
+      const change = this.lineClear[side].update(this.now);
+      if (change === 'granted') this.say(`Line Clear received from the ${SIDE_NAME[side]} side.`);
+      if (change === 'lapsed') this.say(`Line Clear from the ${SIDE_NAME[side]} side has lapsed. Ask again.`);
+    }
+  }
+
+  private updateTrain(train: Train, seconds: number): void {
+    if (train.state === 'gone') return;
+    if (train.state === 'scheduled') {
+      if (this.now >= train.appearsAt) {
+        const tails = this.trains.filter((t) => t.inbound && t.entersBy === train.entersBy).map((t) => t.tail);
+        train.appear(Math.min(...tails) - QUEUE_GAP);
+      }
+      return;
+    }
+
+    const entering = train.arrival !== null && this.now >= train.arrival.readyAt;
+    const leaving = train.departure !== null && this.now >= train.departure.readyAt;
+    const { home, starter, berthStart, exitClear, gone } = train.geometry;
+    let stopAt = leaving ? Infinity : entering || train.state === 'standing' ? starter : home;
+    stopAt = Math.min(stopAt, this.queueLimit(train));
+
+    if (train.state !== 'standing' || leaving) train.move(seconds, stopAt);
+    else train.previousPosition = train.position;
+
+    if (outsideHome(train) && !train.arrival) {
+      const stopped = train.speed === 0;
+      if (stopped && train.state === 'approaching') this.say(`${train.service.name} is waiting at ${train.entersBy}.`);
+      train.state = stopped ? 'waiting' : 'approaching';
+    } else if (entering && (train.state === 'approaching' || train.state === 'waiting')) {
+      train.state = 'arriving';
+    }
+    if (train.state === 'arriving' && !leaving && train.position >= starter - 0.5) {
+      train.stand(this.now);
+      if (train.endsHere) train.finished = true;
+      this.say(`${train.service.name} has arrived on track ${train.track}.`);
+    }
+    if (leaving && train.state !== 'leaving' && train.position > (train.state === 'standing' ? 0 : starter)) {
+      train.state = 'leaving';
+      train.finished = true;
+      if (!train.endsHere) this.lineClear[train.departure!.side].trainEntered(this.now);
+    }
+    if (train.arrival && !train.arrival.released && train.state !== 'approaching' && train.tail > berthStart) train.arrival.released = true;
+    if (train.state === 'standing' && train.arrival) train.arrival.released = true;
+    if (train.departure && !train.departure.released && train.tail > exitClear) train.departure.released = true;
+    if (train.tail > gone) train.state = 'gone';
+  }
+
+  /** Drivers outside the station see the train ahead and keep behind it. */
+  private queueLimit(train: Train): number {
+    let limit = Infinity;
+    for (const ahead of this.trains) {
+      if (ahead === train || !ahead.active) continue;
+      if (train.inbound && train.position <= train.geometry.home && ahead.inbound && ahead.entersBy === train.entersBy && ahead.position > train.position) {
+        limit = Math.min(limit, ahead.tail - QUEUE_GAP);
+      }
+      const beyond = (t: Train) => t.geometry.length - t.position;
+      if (
+        ahead.direction === train.direction && train.position > train.geometry.exitClear &&
+        ahead.position > ahead.geometry.exitClear && beyond(ahead) < beyond(train)
+      ) {
+        limit = Math.min(limit, train.geometry.length - beyond(ahead) - ahead.length - QUEUE_GAP);
+      }
+    }
+    return limit;
+  }
+
+  private chargeDelays(): void {
+    for (const train of this.trains) {
+      if (train.finished) continue;
+      const minutes = Math.max(0, Math.floor((this.now - train.dueAt) / MINUTE));
+      this.lose((minutes - train.minutesLate) * TRAIN_SPECS[train.service.type].pointsPerMinute * this.difficulty.penalty);
+      train.minutesLate = minutes;
+    }
+  }
+
+  private checkEnd(): void {
+    const crash = findCollision(this.trains);
+    if (crash) {
+      const [first, second] = crash.trains;
+      this.end({ kind: 'crash', trains: [first.service.name, second.service.name], at: crash.at });
+      return;
+    }
+    const unfinished = this.trains.filter((train) => !train.finished).length;
+    if (unfinished && this.now < this.endsAt) {
+      if (this.score === 0) this.end({ kind: 'dismissed' });
+      return;
+    }
+    this.lose(unfinished * UNFINISHED_PENALTY);
+    this.end(this.score === 0 ? { kind: 'dismissed' } : { kind: 'complete' });
+  }
+
+  private placeFirstTrains(): void {
+    const free = new Set(TRACKS.filter((track) => track.platform !== null).map((track) => track.id));
+    for (const train of this.trains) {
+      if (!train.startsHere || train.appearsAt > this.now) continue;
+      const track = free.has(train.service.track) || train.service.type === 'goods' ? train.service.track : [...free][0];
+      if (track === undefined) continue; // No room: it comes from the yard instead.
+      free.delete(track);
+      train.placeOn(track, this.now);
+    }
+  }
+
+  private lose(points: number): void {
+    this.score = Math.max(0, this.score - points);
+  }
+
+  private end(outcome: Outcome): void {
+    this.outcome = outcome;
+    for (const listener of this.listeners) listener({ kind: 'ended', outcome });
+  }
+
+  private say(text: string): void {
+    for (const listener of this.listeners) listener({ kind: 'message', text });
+  }
+}
+
+const outsideHome = (train: Train): boolean =>
+  (train.state === 'approaching' || train.state === 'waiting') && train.position <= train.geometry.home + 1;
+const refuse = (message: string): CommandResult => ({ ok: false, message });
+const accept = (message: string, danger: string | null = null): CommandResult =>
+  danger ? { ok: true, warning: true, message: `DANGER! ${danger}. ${message}` } : { ok: true, message };
