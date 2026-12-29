@@ -105,6 +105,8 @@ Published times to use in the evening levels: Jhelum 11077 departs 17:20, Azad H
 
 **Warned but allowed:** track occupied; junction in use. Goods may use any track, may run through without stopping, and may leave early.
 
+**Look:** the station fills the screen and clear glass controls float on it. Colour on a control always means something: green ready, red taken or waiting, amber busy, white just pressed, gold edge for the junctions.
+
 **What the player sees:** the route flashes while points move (about 1 second), then stays white when locked, and shows red under the train. Each part is released once the train's last coach has cleared it. Signals show green or double yellow for a route to a middle track, yellow for a platform track, red otherwise. **(call: simplified from real aspects)**
 
 ## Trains
