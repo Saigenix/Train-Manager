@@ -122,7 +122,6 @@ p.stars { font-size: 22px; font-weight: 700; }
 p.goal { color: #ffd0a8; }
 p.goal.met { color: #a5f3c4; }
 .level .goal { color: var(--gold); }
-.level.endless { border-color: var(--gold); }
 .new-badge { padding: 8px 12px; border: 1px solid var(--gold); border-radius: 12px; background: rgb(255 214 88 / .16); }
 .new-badge strong { color: var(--gold); }
 .points { margin-bottom: 10px; }
@@ -165,6 +164,7 @@ body:has(#start[open]) :is(#bar, .card, .clear, #message, #keys, #board, .lamp) 
 .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .menu button { background: rgb(20 32 26 / .55); }
 .menu .across { grid-column: 1 / -1; }
+.menu .endless { border-color: var(--gold); }
 .menu .big { grid-column: 1 / -1; padding-block: 14px; font-size: 22px; background: rgb(255 214 88 / .95); }
 #timetable th { position: sticky; top: 0; background: #2b3a31; }
 

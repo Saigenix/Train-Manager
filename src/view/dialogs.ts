@@ -124,7 +124,8 @@ export class Dialogs {
       h('div', { class: 'menu' },
         ...(playing ? [h('button', { class: 'main big', click: () => this.start.close() }, 'Continue shift')] : []),
         h('button', { class: playing ? 'across' : 'main big', click: () => this.openStations() }, playing ? 'Change station' : 'Play',
-          h('small', {}, `${STATIONS.length} stations, ${LEVELS.length} levels, endless mode`)),
+          h('small', {}, `${STATIONS.length} stations, ${LEVELS.length} levels`)),
+        h('button', { class: 'across endless', click: () => this.openStations('endless') }, 'Endless', h('small', {}, 'Trains come faster and faster')),
         h('button', { click: () => this.openHelp() }, 'How to play'),
         h('button', { click: () => this.openBadges() }, `Badges ${BADGES.filter(({ id }) => storage.hasBadge(id)).length} of ${BADGES.length}`),
         h('button', { click: () => this.openSettings() }, 'Settings'),
@@ -134,14 +135,26 @@ export class Dialogs {
     this.start.focus();
   }
 
-  openStations(): void {
+  /** For the levels, a station leads to its list. Endless mode starts at once. */
+  openStations(mode: 'levels' | 'endless' = 'levels'): void {
+    const endless = mode === 'endless';
+    const open = (station: Station) => {
+      if (endless) return this.choose(endlessAt(station));
+      this.station = station;
+      this.openLevels();
+      this.stations.close();
+    };
+    const record = (station: Station) => {
+      const best = storage.best(endlessAt(station).id);
+      return best === undefined ? 'No record yet' : `Best: ${best} trains`;
+    };
     this.show(this.stations,
-      h('header', {}, h('h2', {}, 'Choose a station'),
+      h('header', {}, h('h2', {}, endless ? 'Endless: choose a station' : 'Choose a station'),
         h('button', { click: () => { this.openStart(); this.stations.close(); } }, 'Start screen'), this.closeButton(this.stations)),
       h('div', { class: 'stations' }, ...STATIONS.map((station) =>
-        h('button', { class: 'station', click: () => { this.station = station; this.openLevels(); this.stations.close(); } },
+        h('button', { class: 'station', click: () => open(station) },
           h('img', { src: ABOUT[station.id].picture, alt: '', width: 640, height: 260 }),
-          h('strong', {}, station.name), h('span', { class: 'stars' }, countDone(station)),
+          h('strong', {}, station.name), h('span', { class: 'stars' }, endless ? record(station) : countDone(station)),
           h('span', { class: 'about' }, ABOUT[station.id].text)))));
   }
 
@@ -210,9 +223,6 @@ export class Dialogs {
     this.show(this.levels,
       h('header', {}, h('h2', {}, station.name),
         h('button', { click: () => { this.openStations(); this.levels.close(); } }, 'Stations'), this.closeButton(this.levels)),
-      h('h3', {}, 'Endless mode'),
-      this.levelButton(endlessAt(station), ''),
-      h('h3', {}, 'Levels'),
       h('p', {}, `Complete a level to open the next one. ${countDone(station)}.`),
       h('div', { class: 'levels' }, ...levelsAt(station).map((level, i) => this.levelButton(level, `${i + 1}. `)),
         ...storage.ownLevels.filter((level) => stationOf(level) === station).map((level) => h('div', { class: 'own' }, this.levelButton(level, ''),
@@ -259,7 +269,9 @@ export class Dialogs {
       ...(worst.length ? [h('p', {}, `Longest delays: ${worst.map((t) => `${t.service.name} ${t.minutesLate} min`).join(', ')}.`)] : []),
       h('p', { class: 'tip' }, h('strong', {}, 'Tip: '), TIP_TEXT[report.tip]),
       h('footer', {},
-        h('button', { click: () => { this.result.close(); this.openLevels(); } }, 'Levels'),
+        level.endless
+          ? h('button', { click: () => { this.result.close(); this.openStations('endless'); } }, 'Stations')
+          : h('button', { click: () => { this.result.close(); this.openLevels(); } }, 'Levels'),
         h('button', { class: won && next ? '' : 'main', click: () => { this.result.close(); this.actions.restart(); } }, won || level.endless ? 'Play again' : 'Restart'),
         ...(won && next ? [h('button', { class: 'main', click: () => { this.result.close(); this.play(next.level); } }, 'Next level')] : [])));
   }
@@ -269,10 +281,9 @@ export class Dialogs {
     const open = levelOpen(level);
     const about = open ? level.description : `Complete level ${idsAt(stationOf(level)).indexOf(level.id)} to open this one.`;
     const goal = open && goalOf(level);
-    const record = level.endless ? `Best: ${best} trains` : `${starText(storage.stars(level.id), storage.goalMet(level.id))} ${best}`;
-    return h('button', { class: `level${open ? '' : ' locked'}${level.endless ? ' endless' : ''}`, disabled: !open, click: () => this.choose(level) },
+    return h('button', { class: `level${open ? '' : ' locked'}`, disabled: !open, click: () => this.choose(level) },
       h('strong', {}, prefix + level.name),
-      h('span', { class: 'stars' }, !open ? 'Locked' : best === undefined ? (level.endless ? 'No record yet' : level.difficulty) : record),
+      h('span', { class: 'stars' }, !open ? 'Locked' : best === undefined ? level.difficulty : `${starText(storage.stars(level.id), storage.goalMet(level.id))} ${best}`),
       h('span', { class: 'about' }, about),
       ...(goal ? [h('span', { class: 'about goal' }, `Goal: ${goalText(goal, parseTimetable(level.csv, stationOf(level)))}`)] : []));
   }
