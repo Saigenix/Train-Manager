@@ -1,0 +1,12 @@
+number,name,type,from,to,arrive,depart,track
+P-481,Khed Passenger,passenger,Mumbai,Goa,15:12,15:17,1
+G-482,Fish Goods,goods,Goa,Mumbai,15:14,15:27,8
+90483,Jaigad Express,express,Mumbai,Goa,15:18,15:23,3
+90484,Savitri Non-stop,express,Goa,Mumbai,15:33,15:33,5
+90485,Vashishti Express,express,Goa,Mumbai,15:40,15:45,4
+P-486,Chiplun Passenger,passenger,Mumbai,Goa,15:42,15:47,1
+90487,Malvan Express,express,Mumbai,Goa,15:54,15:59,1
+90488,Devgad Express,express,Goa,Mumbai,15:55,16:00,4
+G-489,Fish Goods,goods,Goa,Mumbai,16:07,16:16,8
+G-490,Cement Goods,goods,Mumbai,Goa,16:13,16:25,7
+G-491,Lorry Goods,goods,Goa,Mumbai,16:13,16:25,9

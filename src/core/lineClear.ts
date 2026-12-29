@@ -33,9 +33,16 @@ export class LineClear {
     return true;
   }
 
+  /** The line is ours, or about to be, so no train may come the other way on a single line. */
+  taken(now: number): boolean {
+    return this.state === 'asked' || this.state === 'granted' || now < this.blockFreeAt;
+  }
+
   /** Returns what changed, if anything. */
-  update(now: number): 'granted' | 'refused' | 'lapsed' | null {
+  update(now: number, trainComing = false): 'granted' | 'refused' | 'lapsed' | null {
     if (now < this.changesAt) return null;
+    // On a single line, a train on its way here has the line until it is inside.
+    if (trainComing && this.state !== 'granted') return null;
     // A busy line always clears after its countdown; only a fresh request can be refused.
     const wasBusy = this.changesAt === this.blockFreeAt;
     if (this.state === 'asked' && !wasBusy && this.random() < this.rules.refusalChance) {
@@ -57,7 +64,7 @@ export class LineClear {
     return { kind: this.state, wait: this.state === 'refused' ? wait : 0 };
   }
 
-  /** Given to a train whose route has been set. */
+  /** Given to a train whose route has been set, or no longer wanted. */
   use(): void {
     this.state = 'none';
     this.changesAt = Infinity;

@@ -1,4 +1,5 @@
 import { exitSide, pointAt, routeGeometry, trackById, type RouteGeometry } from './layout';
+import type { Station } from './stations';
 import { MINUTE } from './time';
 import { isNonStop, type Direction, type Point, type Service, type Side, type TrackId, type TrainType } from './types';
 
@@ -57,15 +58,17 @@ export class Train {
   /** The part the timetable asks for is done. */
   finished = false;
   minutesLate = 0;
-  /** Seconds spent held back by the next station, which cost the player nothing. */
+  /** Kept at the next station because the player has the line. */
+  held = false;
+  /** Seconds spent waiting for what the player cannot help, which cost nothing. */
   excused = 0;
   readonly length: number;
   readonly appearsAt: number;
 
-  constructor(readonly service: Service, readonly lateBy: number) {
+  constructor(readonly service: Service, readonly lateBy: number, private readonly station: Station) {
     // Empty trains that start here come from the yard, on the B side.
-    this.direction = service.from === 'Mumbai' ? 'E' : 'W';
-    this.geometry = routeGeometry(service.track, this.direction);
+    this.direction = this.entersBy === 'A' ? 'E' : 'W';
+    this.geometry = routeGeometry(station, service.track, this.direction);
     this.length = TRAIN_SPECS[service.type].coaches * COACH_SPACING;
     this.appearsAt = this.startsHere
       ? service.depart! - YARD_LEAD
@@ -73,17 +76,17 @@ export class Train {
   }
 
   get startsHere(): boolean {
-    return this.service.from === 'PUNE';
+    return this.service.from === this.station.home;
   }
   get endsHere(): boolean {
-    return this.service.to === 'PUNE';
+    return this.service.to === this.station.home;
   }
   /** Trains that end here go on to the yard. */
   get leavesBy(): Side {
-    return this.service.to === 'Mumbai' ? 'A' : 'B';
+    return this.service.to === this.station.sides.A ? 'A' : 'B';
   }
   get entersBy(): Side {
-    return this.service.from === 'Mumbai' ? 'A' : 'B';
+    return this.service.from === this.station.sides.A ? 'A' : 'B';
   }
   /** May run through without stopping. */
   get canRunThrough(): boolean {
@@ -151,7 +154,7 @@ export class Train {
 
   useTrack(track: TrackId): void {
     this.track = track;
-    this.geometry = routeGeometry(track, this.direction);
+    this.geometry = routeGeometry(this.station, track, this.direction);
   }
 
   /** The train has stopped at the starter signal. */
@@ -172,14 +175,14 @@ export class Train {
   private reverse(): void {
     const tailX = pointAt(this.geometry, this.tail).x;
     this.direction = this.direction === 'E' ? 'W' : 'E';
-    this.geometry = routeGeometry(this.track!, this.direction);
+    this.geometry = routeGeometry(this.station, this.track!, this.direction);
     const starterX = pointAt(this.geometry, this.geometry.starter).x;
     this.setPosition(this.geometry.starter - Math.abs(tailX - starterX));
   }
 
   /** Moves towards the stopping point, braking in time to stop there. */
   move(seconds: number, stopAt: number): void {
-    const onLoop = this.track !== null && trackById(this.track).platform !== null;
+    const onLoop = this.track !== null && trackById(this.station, this.track).platform !== null;
     const insideStation = this.position > this.geometry.home && this.tail < this.geometry.exitClear;
     const line = TRAIN_SPECS[this.service.type].speed;
     const limit = onLoop && insideStation ? Math.min(line, LOOP_SPEED) : line;

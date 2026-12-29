@@ -1,0 +1,28 @@
+number,name,type,from,to,arrive,depart,track
+G-261,Oil Goods,goods,Daund,Mumbai,17:16,17:30,7
+11077,Jhelum Express,express,PUNE,Daund,,17:20,1
+90262,Torna Express,express,Daund,Mumbai,17:20,17:25,8
+P-263,Daund Passenger,passenger,Mumbai,Daund,17:27,17:32,1
+90264,Bhima Express,express,Daund,Mumbai,17:31,17:36,8
+L-265,Lonavala Local,passenger,Mumbai,PUNE,17:35,,3
+L-266,Lonavala Local,passenger,Mumbai,PUNE,17:38,,1
+90267,Mutha Non-stop,express,Daund,Mumbai,17:41,17:41,6
+L-268,Lonavala Local,passenger,Mumbai,PUNE,17:44,,4
+P-269,Satara Passenger,passenger,Daund,Mumbai,17:46,17:51,8
+90270,Sinhagad Express,express,Daund,Mumbai,17:51,17:56,5
+90271,Indapur Non-stop,express,Mumbai,Daund,18:00,18:00,2
+90272,Sahyadri Express,express,Daund,Mumbai,18:00,18:05,8
+90273,Krishna Non-stop,express,Mumbai,Daund,18:05,18:05,2
+90274,Panchgani Express,express,Daund,Mumbai,18:09,18:14,5
+90275,Indrayani Valley Express,express,Mumbai,Daund,18:13,18:18,3
+90276,Rajgad Non-stop,express,Daund,Mumbai,18:18,18:18,6
+90277,Koyna Valley Non-stop,express,Mumbai,Daund,18:23,18:23,2
+90278,Mula Express,express,Daund,Mumbai,18:24,18:29,8
+P-279,Daund Passenger,passenger,Daund,Mumbai,18:29,18:34,5
+90280,Indapur Express,express,Mumbai,Daund,18:34,18:39,3
+12129,Azad Hind Express,express,PUNE,Daund,,18:35,1
+G-281,Cement Goods,goods,Daund,Mumbai,18:38,18:51,7
+P-282,Daund Passenger,passenger,Mumbai,Daund,18:38,18:43,4
+90283,Panchgani Express,express,Daund,Mumbai,18:42,18:47,8
+90284,Rajgad Express,express,Mumbai,Daund,18:49,18:54,1
+G-285,Oil Goods,goods,Mumbai,Daund,18:52,19:01,2

@@ -4,7 +4,7 @@ import { createRandom } from '../core/random';
 import { Simulation } from '../core/simulation';
 import { parseTimetable } from '../core/timetable';
 import type { Command, Outcome, Side } from '../core/types';
-import type { Level } from './levels';
+import { stationOf, type Level } from './levels';
 
 const STEP = 0.25;
 export const GAME_SECONDS_PER_SECOND = 10;
@@ -38,7 +38,8 @@ export class Game {
 
   start(level: Level): void {
     this.level = level;
-    this.sim = new Simulation(parseTimetable(level.csv), DIFFICULTIES[level.difficulty], createRandom(Date.now()));
+    const station = stationOf(level);
+    this.sim = new Simulation(parseTimetable(level.csv, station), DIFFICULTIES[level.difficulty], createRandom(Date.now()), station);
     this.sim.on((event) => {
       if (event.kind === 'message') this.events.message(event.text, 'info');
       else if (event.kind === 'train') this.events.train(event.what);

@@ -20,11 +20,11 @@ const box = (x: number, y: number, width: number, height: number, fill: string, 
 ];
 
 /** One engine, coach or wagon seen from above, pointing right. */
-export function drawCoach(livery: Livery, index: number, goods: boolean): SVGGElement {
+export function drawCoach(livery: Livery, index: number, goods: 'mixed' | 'lorries' | null): SVGGElement {
   const engine = index === 0;
   const shadow = s('rect', { x: -24, y: -6.5, width: 53, height: 20, rx: 3, fill: '#000', opacity: 0.36 });
   const link = s('rect', { x: 24, y: -3.5, width: 7, height: 7, fill: '#1d1d1f' });
-  if (goods && !engine) return drawWagon(index, shadow, link);
+  if (goods && !engine) return goods === 'lorries' ? drawLorry(index, shadow, link) : drawWagon(index, shadow, link);
   const color = engine ? livery.engine : livery.coach;
   const rx = engine ? 5 : 1.8;
   const body = [
@@ -64,6 +64,17 @@ function drawWagon(index: number, shadow: SVGElement, link: SVGElement): SVGGEle
     s('rect', { x: -26, y: -9.5, width: 52, height: 1.4, fill: '#a56a47' }),
     s('rect', { x: -23.4, y: -7.2, width: 46.8, height: 14.4, fill: floor }), ...lumps,
     s('rect', { x: -23.4, y: -7.2, width: 46.8, height: 2, fill: '#000', opacity: 0.45 }), night());
+}
+
+/** On the Konkan line whole lorries ride on flat wagons. */
+function drawLorry(index: number, shadow: SVGElement, link: SVGElement): SVGGElement {
+  const load = ['#c8743a', '#3f7d8c', '#8a8f5a', '#b9b2a2'][index % 4];
+  const cab = ['#e2a32b', '#c43d2f', '#2f62a0'][index % 3];
+  return s('g', {}, shadow, link,
+    s('rect', { x: -26, y: -9, width: 52, height: 18, rx: 1, fill: '#4b4f52' }),
+    s('path', { d: 'M-26,-7.5H26M-26,7.5H26', stroke: '#8b9094', 'stroke-width': 1 }),
+    ...box(-21, -6.5, 30, 13, load), ...[-14, -7, 0, 6].map((x) => s('rect', { x, y: -6.5, width: 0.7, height: 13, fill: '#000', opacity: 0.25 })),
+    ...box(11, -5.8, 10, 11.6, cab, 2), s('rect', { x: 16.6, y: -4.8, width: 2.6, height: 9.6, rx: 1, fill: '#1c2730' }), night());
 }
 
 /** Shown only in the evening look: the darkness on a roof, then the light in front of the engine. */

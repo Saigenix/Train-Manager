@@ -46,11 +46,12 @@ button.main { background: rgb(255 214 88 / .92); border-color: #fff0b8; color: v
 .row:is(.coming, .waiting, .ready) b { font-weight: 700; }
 .row.waiting { background: var(--glass-red); }
 .row.ready { background: var(--glass-green); }
+.row.held { opacity: 1; background: var(--glass-amber); }
 .clear { bottom: calc(var(--dock) + 12px); border-radius: 16px; padding-inline: 6px; font-size: clamp(12px, 1.3vw, 15px); }
-.clear[data-state=asked], .clear[data-state=busy] { background: var(--glass-amber); border-color: var(--gold); }
+.clear[data-state=asked], .clear[data-state=busy], .clear[data-state=coming] { background: var(--glass-amber); border-color: var(--gold); }
 .clear[data-state=refused] { background: var(--glass-red); border-color: var(--rim-red); }
 .clear[data-state=granted] { background: var(--glass-green); border-color: var(--rim-green); }
-#message { position: absolute; left: 50%; bottom: calc(var(--dock) + 12px); transform: translateX(-50%); width: max-content; max-width: 58%; margin: 0; padding: 7px 16px; border-radius: 20px; text-align: center; font-size: 15px; }
+#message { pointer-events: none; position: absolute; left: 50%; bottom: calc(var(--dock) + 12px); transform: translateX(-50%); width: max-content; max-width: 58%; margin: 0; padding: 7px 16px; border-radius: 20px; text-align: center; font-size: 15px; }
 #message:empty { display: none; }
 #message.refused { background: rgb(180 120 5 / .6); }
 #message.danger { background: rgb(222 40 28 / .8); font-weight: 700; }
@@ -99,6 +100,11 @@ dialog footer { margin-top: 14px; }
 .demo { display: flex; gap: 10px; margin: 4px 0 14px; }
 .demo:empty { display: none; }
 .demo span { min-width: 46px; height: 46px; padding: 0 14px; display: grid; place-items: center; border-radius: 23px; background: var(--sign); color: var(--ink); font-size: 19px; font-weight: 800; }
+.stations { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.station { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 8px 12px 12px; overflow: hidden; text-align: left; }
+.station img { grid-column: 1 / -1; width: calc(100% + 24px); height: 170px; margin: -8px -12px 8px; object-fit: cover; }
+.station strong { font-size: 20px; }
+.station .about { grid-column: 1 / -1; font-weight: 400; color: #e6ece6; }
 .levels { display: grid; gap: 8px; }
 .level { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; width: 100%; text-align: left; }
 .level strong { font-size: 17px; }
@@ -138,7 +144,7 @@ body:has(#start[open]) :is(#bar, .card, .clear, #message, #keys, #board, .lamp) 
 #start .title p:first-of-type { color: var(--sign); font-size: 26px; font-weight: 700; }
 .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .menu button { background: rgb(20 32 26 / .55); }
-.menu :disabled { grid-column: 1 / -1; }
+.menu .across { grid-column: 1 / -1; }
 .menu .big { grid-column: 1 / -1; padding-block: 14px; font-size: 22px; background: rgb(255 214 88 / .95); }
 #timetable th { position: sticky; top: 0; background: #2b3a31; }
 
@@ -186,7 +192,7 @@ body:has(#start[open]) :is(#bar, .card, .clear, #message, #keys, #board, .lamp) 
   .lamp text { font-size: 21px; }
   .lamp text.big { font-size: 32px; }
   .train-name { font-size: 19px; }
-  #keys { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; padding: 5px max(8px, var(--safe-right)) max(5px, var(--safe-bottom)) max(8px, var(--safe-left)); }
+  #keys { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(var(--keys, 10), 1fr); gap: 5px; padding: 5px max(8px, var(--safe-right)) max(5px, var(--safe-bottom)) max(8px, var(--safe-left)); }
   #keys button { min-height: 46px; padding: 0; font-size: 20px; font-weight: 800; }
   #keys button:first-child, #keys button:last-child { border-radius: 23px; border-color: #ffd658; color: var(--gold); }
   #keys button.taken { background: var(--glass-red); border-color: var(--rim-red); }
@@ -203,6 +209,7 @@ body:has(#start[open]) :is(#bar, .card, .clear, #message, #keys, #board, .lamp) 
   dialog footer { margin-top: 8px; }
   .demo { margin-bottom: 8px; }
   .levels { grid-template-columns: 1fr 1fr; }
+  .station img { height: 110px; }
   table { font-size: 13px; }
 }
 /* Very short, such as a phone with the browser bar showing: one train fewer in each corner. */

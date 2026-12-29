@@ -1,11 +1,15 @@
 import type { DifficultyName } from '../core/difficulty';
+import { stationById, type Station } from '../core/stations';
 import list from '../../levels/levels.json';
 
 /** How the station looks. Each one is a picture in src/ground. */
 export type Look = 'dry' | 'monsoon' | 'evening';
 
 export interface Level {
+  /** Scores are saved under this, so it must never change. */
   id: string;
+  /** Timetables that players saved before there were two stations have none. */
+  station?: Station['id'];
   name: string;
   description: string;
   difficulty: DifficultyName;
@@ -13,14 +17,17 @@ export interface Level {
   csv: string;
 }
 
-const files = import.meta.glob('../../levels/timetables/*.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const files = import.meta.glob('../../levels/timetables/*/*.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 /** The levels in levels/levels.json, in order, each with its timetable. */
-export const LEVELS: Level[] = list.levels.map(({ timetable, ...level }) => {
-  const csv = files[`../../levels/timetables/${timetable}`];
-  if (csv === undefined) throw new Error(`levels.json: no file levels/timetables/${timetable}`);
-  return { ...level, id: timetable, difficulty: level.difficulty as DifficultyName, look: level.look as Look, csv };
-});
+export const LEVELS: Level[] = Object.entries(list).flatMap(([station, levels]) => levels.map(({ timetable, ...level }) => {
+  const csv = files[`../../levels/timetables/${station}/${timetable}`];
+  if (csv === undefined) throw new Error(`levels.json: no file levels/timetables/${station}/${timetable}`);
+  return { ...level, station: station as Station['id'], difficulty: level.difficulty as DifficultyName, look: level.look as Look, csv };
+}));
+
+export const stationOf = (level: Level): Station => stationById(level.station ?? 'pune');
+export const levelsAt = (station: Station): Level[] => LEVELS.filter((level) => level.station === station.id);
 
 const LOOK_BY_DIFFICULTY: Record<DifficultyName, Look> = { easy: 'dry', medium: 'monsoon', hard: 'evening' };
 

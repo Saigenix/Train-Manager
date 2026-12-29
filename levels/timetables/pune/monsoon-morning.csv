@@ -1,0 +1,20 @@
+number,name,type,from,to,arrive,depart,track
+90241,Sahyadri Express,express,Mumbai,Daund,08:04,08:09,1
+P-242,Satara Passenger,passenger,Daund,Mumbai,08:06,08:11,8
+90243,Torna Non-stop,express,Mumbai,Daund,08:13,08:13,2
+90244,Mula Non-stop,express,Daund,Mumbai,08:15,08:15,6
+90245,Bhima Express,express,Mumbai,Daund,08:19,08:24,1
+G-246,Oil Goods,goods,Daund,Mumbai,08:22,08:34,7
+90247,Mutha Express,express,Daund,Mumbai,08:25,08:30,8
+L-248,Lonavala Local,passenger,Mumbai,PUNE,08:26,,3
+90249,Krishna Non-stop,express,Mumbai,Daund,08:31,08:31,2
+L-250,Lonavala Local,passenger,Mumbai,PUNE,08:35,,1
+90251,Koyna Valley Express,express,Daund,Mumbai,08:39,08:44,8
+P-252,Satara Passenger,passenger,Daund,Mumbai,08:43,08:48,5
+90253,Sinhagad Express,express,Mumbai,Daund,08:44,08:49,3
+90254,Indrayani Valley Express,express,Daund,Mumbai,08:48,08:53,4
+P-255,Satara Passenger,passenger,Mumbai,Daund,08:52,08:57,1
+90256,Indapur Express,express,Daund,Mumbai,08:54,08:59,8
+90257,Rajgad Express,express,Mumbai,Daund,08:56,09:01,3
+P-258,Daund Passenger,passenger,Daund,Mumbai,08:58,09:03,5
+G-259,Onion Goods,goods,Mumbai,Daund,09:02,09:11,2

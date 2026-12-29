@@ -1,0 +1,36 @@
+number,name,type,from,to,arrive,depart,track
+91121,Koyna Valley Express,express,Daund,Mumbai,17:03,17:08,8
+91122,Mula Non-stop,express,Mumbai,Daund,17:06,17:06,2
+91124,Panchgani Express,express,Mumbai,Daund,17:11,17:16,3
+91123,Bhima Non-stop,express,Daund,Mumbai,17:12,17:12,6
+91125,Mutha Express,express,Daund,Mumbai,17:14,17:19,8
+11077,Jhelum Express,express,PUNE,Daund,,17:20,1
+P-1126,Satara Passenger,passenger,Daund,Mumbai,17:20,17:25,5
+91127,Indrayani Valley Express,express,Mumbai,Daund,17:20,17:25,3
+91128,Indapur Express,express,Mumbai,Daund,17:25,17:30,1
+91129,Rajgad Express,express,Daund,Mumbai,17:27,17:32,8
+P-1130,Daund Passenger,passenger,Mumbai,Daund,17:31,17:36,3
+91131,Sinhagad Non-stop,express,Daund,Mumbai,17:36,17:36,6
+G-1132,Sugar Goods,goods,Daund,Mumbai,17:38,17:47,7
+91133,Sahyadri Express,express,Mumbai,Daund,17:39,17:44,1
+91134,Krishna Non-stop,express,Daund,Mumbai,17:40,17:40,6
+91135,Torna Express,express,Daund,Mumbai,17:46,17:51,8
+L-1136,Lonavala Local,passenger,Mumbai,PUNE,17:47,,3
+91137,Indrayani Valley Express,express,Daund,Mumbai,17:52,17:57,5
+91138,Panchgani Express,express,Mumbai,Daund,17:56,18:01,1
+91139,Sinhagad Express,express,Daund,Mumbai,17:56,18:01,8
+L-1140,Lonavala Local,passenger,Mumbai,PUNE,18:02,,3
+91141,Koyna Valley Non-stop,express,Mumbai,Daund,18:05,18:05,2
+P-1142,Daund Passenger,passenger,Daund,Mumbai,18:05,18:10,8
+G-1143,Grain Goods,goods,Daund,Mumbai,18:09,18:21,7
+91144,Indapur Express,express,Daund,Mumbai,18:11,18:16,5
+G-1145,Cement Goods,goods,Mumbai,Daund,18:13,18:26,2
+91146,Sahyadri Express,express,Mumbai,Daund,18:17,18:22,3
+P-1147,Satara Passenger,passenger,Daund,Mumbai,18:21,18:26,8
+G-1149,Grain Goods,goods,Daund,Mumbai,18:25,18:39,7
+P-1148,Daund Passenger,passenger,Mumbai,Daund,18:26,18:31,3
+91150,Torna Non-stop,express,Daund,Mumbai,18:31,18:31,6
+12129,Azad Hind Express,express,PUNE,Daund,,18:35,1
+91151,Rajgad Express,express,Mumbai,Daund,18:35,18:40,3
+91152,Mula Express,express,Daund,Mumbai,18:38,18:43,8
+91153,Krishna Express,express,Mumbai,Daund,18:40,18:45,1

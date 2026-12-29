@@ -1,0 +1,16 @@
+number,name,type,from,to,arrive,depart,track
+91181,Savitri Non-stop,express,Mumbai,Goa,21:58,21:58,5
+91182,Sindhudurg Express,express,Mumbai,Goa,22:13,22:18,1
+91183,Jaigad Non-stop,express,Mumbai,Goa,22:24,22:24,5
+91184,Vashishti Express,express,Goa,Mumbai,22:33,22:38,4
+P-1185,Kankavli Passenger,passenger,Mumbai,Goa,22:33,22:38,1
+G-1187,Timber Goods,goods,Mumbai,Goa,22:45,22:56,7
+91186,Bhatye Non-stop,express,Goa,Mumbai,22:48,22:48,5
+91188,Pawas Express,express,Goa,Mumbai,22:53,22:58,4
+11004,Tutari Express,express,Goa,Mumbai,23:05,23:10,4
+91189,Malvan Express,express,Mumbai,Goa,23:05,23:10,1
+91190,Ratnadurg Express,express,Goa,Mumbai,23:17,23:22,4
+12620,Matsyagandha,express,Goa,Mumbai,23:30,23:35,4
+G-1191,Cement Goods,goods,Mumbai,Goa,23:30,23:41,7
+G-1192,Mango Goods,goods,Goa,Mumbai,23:36,23:48,8
+P-1193,Khed Passenger,passenger,Mumbai,Goa,23:44,23:49,1

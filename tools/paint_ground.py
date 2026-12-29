@@ -1,7 +1,8 @@
-"""Paints the ground pictures in src/ground: python tools/paint_ground.py dry|monsoon|evening
+"""Paints the ground pictures in src/ground:
+python tools/paint_ground.py pune|ratnagiri dry|monsoon|evening
 
 Needs numpy, scipy and pillow. Takes about a minute. Positions are in the drawing
-units of src/core/layout.ts; S is pixels per unit. The seed is fixed, so the same
+units of src/core/stations.ts; S is pixels per unit. The seed is fixed, so the same
 code always paints the same picture.
 """
 
@@ -14,7 +15,8 @@ from scipy.ndimage import gaussian_filter as G, distance_transform_edt as EDT
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).parent
-LOOK = sys.argv[1]
+STATION, LOOK = sys.argv[1:3]
+KONKAN = STATION == "ratnagiri"  # red laterite soil, greener hills, coconut palms
 S = 1.5
 X0, Y0, X1, Y1 = -400, -520, 2200, 1160
 W, H = int((X1 - X0) * S), int((Y1 - Y0) * S)
@@ -45,6 +47,13 @@ P = dict(
         warm=(1, 1, 1),
     ),
 )[LOOK]
+if KONKAN:
+    P.update(
+        dry=dict(g=[(158, 146, 84), (116, 128, 62), (80, 106, 48)], earth=(168, 92, 58), tree=[(48, 82, 34), (72, 100, 40), (96, 110, 48)]),
+        monsoon=dict(g=[(112, 136, 62), (74, 114, 48), (48, 90, 40)], earth=(146, 74, 48)),
+        evening=dict(g=[(118, 134, 70), (86, 114, 54), (62, 92, 44)], earth=(150, 84, 58)),
+    )
+    P.update(P[LOOK])
 
 
 def noise(u):
@@ -80,7 +89,7 @@ def mix(a, b, m):
 
 
 # ---- tracks: a test keeps tracks.json equal to src/core/layout.ts
-tracks = [[tuple(q) for q in p] for p in json.loads((HERE / "tracks.json").read_text())]
+tracks = [[tuple(q) for q in p] for p in json.loads((HERE / "tracks.json").read_text())[STATION]]
 
 
 def walk(p, step):
@@ -106,14 +115,15 @@ def bez(a, b, c, e):
     ]
 
 
+OUT, IN, UP, DOWN, TOP, END = (290, 480, 312, 372, 118, 572) if KONKAN else (280, 470, 250, 355, 118, 522)
 yp = (
-    [(-1000, 250)]
-    + bez((280, 250), (380, 250), (370, 118), (470, 118))
-    + bez((1330, 118), (1430, 118), (1420, 250), (1520, 250))
-    + [(2800, 250), (2800, 355)]
-    + bez((1520, 355), (1420, 355), (1430, 522), (1330, 522))
-    + bez((470, 522), (370, 522), (380, 355), (280, 355))
-    + [(-1000, 355)]
+    [(-1000, UP)]
+    + bez((OUT, UP), (OUT + 100, UP), (IN - 100, TOP), (IN, TOP))
+    + bez((1800 - IN, TOP), (1900 - IN, TOP), (1700 - OUT, UP), (1800 - OUT, UP))
+    + [(2800, UP), (2800, DOWN)]
+    + bez((1800 - OUT, DOWN), (1700 - OUT, DOWN), (1900 - IN, END), (1800 - IN, END))
+    + bez((IN, END), (IN - 100, END), (OUT + 100, DOWN), (OUT, DOWN))
+    + [(-1000, DOWN)]
 )
 yard = mask(lambda d, T, k: d.polygon([T(*a) for a in yp], fill=255), 1) > 0.5
 edge = np.where(yard, -EDT(yard), EDT(~yard)) / S
@@ -224,7 +234,7 @@ paint(rect((-1000, -72, 3000, -71), (-1000, -31, 3000, -30)), (214, 208, 190))
 tile = 1 - 0.16 * ((ux % 8 < 0.8) | (uy % 8 < 0.8))
 paint(rect((470, -22, 1330, 84)), (176, 164, 146), tile * (1 + n2 * 0.05 + fine * 0.04))
 # ---- platforms
-PL = [(84, 46), (230, 62), (324, 52), (510, 46)]
+PL = [(84, 46), (230, 62), (392, 46)] if KONKAN else [(84, 46), (230, 62), (324, 52), (510, 46)]
 pm = rect(*[(640, y, 1160, y + h) for y, h in PL])
 cast(pm, 2.4, 3.4, 0.5)
 under = shadow.copy()
@@ -343,6 +353,11 @@ for y, h in PL:
     roof(700, y + 9, 1100, y + h - 9, (150, 170, 182), 4, 3.4, 1)
 
 
+if KONKAN:  # the loading bay of the goods yard
+    paint(rect((700, 560, 1100, 600)), (172, 160, 142), 1 + stain * 0.08 + fine * 0.04)
+    roof(740, 572, 1060, 604, (128, 142, 150), 6, 4, 1)
+
+
 def tanks(ts):
     cast(mask(lambda d, T, k: [d.ellipse([T(x - r, y - r), T(x + r, y + r)], fill=255) for x, y, r in ts]), 3, 4, 0.6)
     flush()
@@ -359,12 +374,12 @@ def tanks(ts):
 wings = rect((492, 14, 600, 68), (1200, 14, 1308, 68))
 cast(wings, 5, 7, 1)
 flush()
-paint(wings, (196, 186, 168), 1 + stain * 0.07 + fine * 0.03)
+paint(wings, (158, 82, 56) if KONKAN else (196, 186, 168), 1 + stain * 0.07 + fine * 0.03)
 paint(
     rect((492, 14, 600, 16), (492, 66, 600, 68), (492, 14, 494, 68), (1200, 14, 1308, 16), (1200, 66, 1308, 68), (1306, 14, 1308, 68)),
     (224, 216, 200),
 )
-roof(600, 8, 1200, 74, (168, 84, 58), 6, 4.2, 0)
+roof(600, 8, 1200, 74, (172, 74, 48) if KONKAN else (168, 84, 58), 6, 4.2, 0)
 paint(rect((600, 8, 1200, 74)) * ((uy % 4.2) < 1), (118, 54, 38))
 sol = [(1224 + i * 15, 24 + j * 15, 1236 + i * 15, 36 + j * 15) for i in range(3) for j in range(2)]
 cast(rect(*sol), 1.5, 2, 0.4)
@@ -375,7 +390,7 @@ tanks([(512, 28, 6), (528, 28, 6), (1290, 30, 6), (1290, 50, 6)])
 keep = np.minimum(edge, 99)
 keep[(uy > -92) & (uy < 92) & (ux > 455) & (ux < 1345)] = -9
 keep[(uy > -90) & (uy < -12)] = -9
-keep[(uy > 70) & (uy < 570) & (ux > 600) & (ux < 1200)] = -9
+keep[(uy > 70) & (uy < (640 if KONKAN else 570)) & (ux > 600) & (ux < 1200)] = -9
 hs = []
 for _ in range(900):
     x, y = R.uniform(-380, 2100), R.choice([R.uniform(-480, -130), R.uniform(690, 1100)])
@@ -544,6 +559,38 @@ for x, y, r in sorted(tr, key=lambda q: q[2]):
         img[y0 : y0 + n, x0 : x0 + n] * (1 - al[..., None])
         + (c_ * 1.45 * L[..., None] + np.array([26, 24, 0]) * np.clip(L - 0.9, 0, 1)[..., None]) * al[..., None]
     )
+def palm(x, y, r):
+    sh, fr = [], []
+    a0 = R.random() * 6.28
+    for q in range(11):
+        an = a0 + q * 6.283 / 11 + R.uniform(-0.15, 0.15)
+        L_ = r * R.uniform(0.85, 1.1)
+        c_, s_ = math.cos(an), math.sin(an)
+        nx, ny = -s_, c_
+        pts_ = [(0, 0), (0.25, 0.10), (0.55, 0.12), (0.8, 0.07), (1, 0)]
+        f_ = [(x + c_ * L_ * u, y + s_ * L_ * u) for u, _ in pts_]
+        up = [(x + c_ * L_ * u + nx * L_ * w, y + s_ * L_ * u + ny * L_ * w) for u, w in pts_]
+        dn = [(x + c_ * L_ * u - nx * L_ * w, y + s_ * L_ * u - ny * L_ * w) for u, w in pts_]
+        k = 1 + 0.3 * -(c_ + s_) * 0.7
+        fr += [(up + f_[::-1], np.clip(np.array((78, 126, 50)) * k * (1.18 if ny + nx < 0 else 0.8), 0, 255)), (dn + f_[::-1], np.clip(np.array((78, 126, 50)) * k * (0.8 if ny + nx < 0 else 1.18), 0, 255))]
+        sh.append([(a_ + r * 0.55, b_ + r * 0.75) for a_, b_ in up + dn[::-1]])
+    return sh, fr
+
+
+if KONKAN:
+    PS = []
+    for _ in range(4000):
+        x, y = R.uniform(-380, 2180), R.uniform(-480, 1120)
+        i_, j = int((y - Y0) * S), int((x - X0) * S)
+        if len(PS) < 90 and kd[i_, j] > 16 and all((x - a_) ** 2 + (y - b_) ** 2 > 30**2 for a_, b_, _ in PS):
+            PS.append((x, y, R.uniform(17, 25)))
+    PP = [palm(*q) for q in PS]
+    pm_ = mask(lambda d, T, k: [d.polygon([T(*q) for q in s_], fill=255) for sh, _ in PP for s_ in sh], 1)
+    img *= (1 - G(pm_, 1.2) * 0.4)[..., None]
+    for _, fr in PP:
+        sprite(fr)
+    for x, y, r in PS:
+        sprite([(oval(x, y, r * 0.09, r * 0.09, 0), (96, 78, 40))])
 img *= (1 + n1 * 0.02)[..., None] * np.array(P["warm"], "f4")
 if LOOK == "evening":
     light = np.zeros((H, W, 3), "f4") + np.array([0.46, 0.47, 0.64], "f4")
@@ -577,4 +624,4 @@ if LOOK == "evening":
         lamp(x + ww / 2, y + hh / 2, 24, w, 0.75)
     img = img * np.minimum(light, 1.35)
 img = 255 * np.clip(img / 255, 0, 1) ** 0.96
-Image.fromarray(img.clip(0, 255).astype("u1")).save(HERE.parent / "src" / "ground" / (LOOK + ".webp"), quality=66, method=6)
+Image.fromarray(img.clip(0, 255).astype("u1")).save(HERE.parent / "src" / "ground" / f"{STATION}-{LOOK}.webp", quality=66, method=6)

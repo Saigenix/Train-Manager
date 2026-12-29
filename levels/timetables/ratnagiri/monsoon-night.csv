@@ -1,0 +1,17 @@
+number,name,type,from,to,arrive,depart,track
+91201,Gad River Express,express,Goa,Mumbai,20:02,20:07,4
+P-1202,Chiplun Passenger,passenger,Mumbai,Goa,20:14,20:19,1
+G-1203,Lorry Goods,goods,Goa,Mumbai,20:14,20:27,8
+G-1204,Cement Goods,goods,Mumbai,Goa,20:24,20:37,7
+91205,Devgad Express,express,Goa,Mumbai,20:34,20:39,4
+91206,Savitri Express,express,Goa,Mumbai,20:44,20:49,4
+91207,Ratnadurg Express,express,Mumbai,Goa,20:46,20:51,1
+91208,Amboli Non-stop,express,Mumbai,Goa,20:57,20:57,5
+91209,Jaigad Non-stop,express,Mumbai,Goa,21:03,21:03,5
+P-1210,Kankavli Passenger,passenger,Mumbai,Goa,21:10,21:15,1
+91211,Pawas Express,express,Goa,Mumbai,21:12,21:17,4
+91212,Vashishti Non-stop,express,Goa,Mumbai,21:23,21:23,5
+91213,Bhatye Express,express,Goa,Mumbai,21:29,21:34,4
+G-1214,Timber Goods,goods,Mumbai,Goa,21:31,21:44,7
+91215,Kajali Express,express,Goa,Mumbai,21:34,21:39,6
+91216,Malvan Express,express,Mumbai,Goa,21:47,21:52,1

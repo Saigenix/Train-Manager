@@ -1,45 +1,25 @@
+import type { Line, Station, Track } from './stations';
 import { entrySide, type Direction, type Point, type Side, type TrackId } from './types';
 
 /**
- * The shape of the station, in drawing units (1800 wide, Mumbai on the left).
+ * The shape of a station, in drawing units (1800 wide, side A on the left).
  * The view draws these same curves, so what the player sees is what can collide.
  */
 export const WORLD = { width: 1800, height: 640 };
 
-/** Tracks 1-4 hang off the Down line (to Daund), 5-8 off the Up line (to Mumbai). */
-export type Line = 'down' | 'up';
-
-export interface Track {
-  id: TrackId;
-  y: number;
-  platform: number | null;
-  line: Line;
-}
-
-export const TRACKS: Track[] = [
-  { id: 1, y: 146, platform: 1, line: 'down' },
-  { id: 2, y: 180, platform: null, line: 'down' },
-  { id: 3, y: 214, platform: 2, line: 'down' },
-  { id: 4, y: 308, platform: 3, line: 'down' },
-  { id: 5, y: 392, platform: 4, line: 'up' },
-  { id: 6, y: 426, platform: null, line: 'up' },
-  { id: 7, y: 460, platform: null, line: 'up' },
-  { id: 8, y: 494, platform: 5, line: 'up' },
-];
-export const trackById = (id: TrackId): Track => TRACKS[id - 1];
-
-/** Height of each main line outside the station, and of its straight middle track. */
-export const MAIN_Y: Record<Line, number> = { down: 280, up: 325 };
-const MIDDLE_Y: Record<Line, number> = { down: 180, up: 426 };
 export const BERTH = { left: 640, right: 1160 };
 
 const OFFSTAGE = 900;
-const homeLine = (direction: Direction): Line => (direction === 'E' ? 'down' : 'up');
+
+export const trackById = (station: Station, id: TrackId): Track => station.tracks[id - 1];
+
+/** Trains keep to the left on a double line. */
+const homeLine = (station: Station, direction: Direction): Line => (station.singleLine || direction === 'E' ? 'down' : 'up');
 
 /** The halves of a junction that a move uses. Crossing over uses both. */
-export function linesUsed(direction: Direction, track: TrackId): Line[] {
-  const home = homeLine(direction);
-  return trackById(track).line === home ? [home] : ['down', 'up'];
+export function linesUsed(station: Station, direction: Direction, track: TrackId): Line[] {
+  const home = homeLine(station, direction);
+  return trackById(station, track).line === home ? [home] : ['down', 'up'];
 }
 
 /** The way through the station on one track, with the places that matter along it. */
@@ -61,29 +41,29 @@ export interface RouteGeometry {
 
 const cache = new Map<string, RouteGeometry>();
 
-export function routeGeometry(track: TrackId, direction: Direction): RouteGeometry {
-  const key = `${track}${direction}`;
+export function routeGeometry(station: Station, track: TrackId, direction: Direction): RouteGeometry {
+  const key = `${station.id}${track}${direction}`;
   let geometry = cache.get(key);
-  if (!geometry) cache.set(key, (geometry = buildGeometry(track, direction)));
+  if (!geometry) cache.set(key, (geometry = buildGeometry(station, track, direction)));
   return geometry;
 }
 
-function buildGeometry(id: TrackId, direction: Direction): RouteGeometry {
-  const { y, line } = trackById(id);
-  const outside = MAIN_Y[homeLine(direction)];
-  const inside = MAIN_Y[line];
-  const middle = MIDDLE_Y[line];
+function buildGeometry(station: Station, id: TrackId, direction: Direction): RouteGeometry {
+  const { y, line, lead } = trackById(station, id);
+  const outside = station.mainY[homeLine(station, direction)];
+  const inside = station.mainY[line];
+  const { from, to } = station.spread;
   const { width } = WORLD;
 
   // Drawn left to right, then mirrored for trains running the other way.
-  const points: Point[] = [{ x: -OFFSTAGE, y: outside }, { x: 200, y: outside }, { x: 300, y: inside }];
-  curve(points, 460, middle);
-  points.push({ x: 470, y: middle });
+  const points: Point[] = [{ x: -OFFSTAGE, y: outside }, { x: 200, y: outside }, { x: from, y: inside }];
+  curve(points, to, lead);
+  points.push({ x: to + 10, y: lead });
   curve(points, BERTH.left, y);
   points.push({ x: BERTH.right, y });
-  curve(points, width - 470, middle);
-  points.push({ x: width - 460, y: middle });
-  curve(points, width - 300, inside);
+  curve(points, width - to - 10, lead);
+  points.push({ x: width - to, y: lead });
+  curve(points, width - from, inside);
   points.push({ x: width - 200, y: outside }, { x: width + OFFSTAGE, y: outside });
 
   const distances = [0];

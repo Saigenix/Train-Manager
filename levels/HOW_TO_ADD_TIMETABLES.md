@@ -1,6 +1,6 @@
 # How to add your own timetable
 
-A timetable is a CSV file. You can make one in Excel, Google Sheets or any text editor. Each file is one level.
+A timetable is a CSV file. You can make one in Excel, Google Sheets or any text editor. Each file is one level, for one station: Pune or Ratnagiri.
 
 ## 1. Make the file
 
@@ -20,29 +20,30 @@ L-02,Lonavala Local,passenger,Mumbai,PUNE,10:44,,4
 | `number` | Any number or code, up to 12 characters. Use each one only once. |
 | `name` | The name of the train, up to 40 characters. |
 | `type` | `express`, `passenger` or `goods` |
-| `from` | `Mumbai`, `Daund`, or `PUNE` if the train starts here |
-| `to` | `Mumbai`, `Daund`, or `PUNE` if the train ends here |
-| `arrive` | A time such as `17:05`. Leave it empty if the train starts at PUNE. |
-| `depart` | A time such as `17:10`. Leave it empty if the train ends at PUNE. |
-| `track` | The planned track, 1 to 8. The player may choose another one. |
+| `from` | At Pune: `Mumbai`, `Daund`, or `PUNE` if the train starts here. At Ratnagiri: `Mumbai`, `Goa` or `RATNAGIRI`. |
+| `to` | The same words. Use `PUNE` or `RATNAGIRI` if the train ends here. |
+| `arrive` | A time such as `17:05`. Leave it empty if the train starts here. |
+| `depart` | A time such as `17:10`. Leave it empty if the train ends here. |
+| `track` | The planned track, 1 to 8 at Pune and 1 to 9 at Ratnagiri. The player may choose another one. |
 
 **Tracks**
 
-| Track | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| Platform | 1 | none | 2 | 3 | 4 | none | none | 5 |
+| Track | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Platform at Pune | 1 | none | 2 | 3 | 4 | none | none | 5 | |
+| Platform at Ratnagiri | 1 | none | 2 | 3 | none | 4 | none | none | none |
 
 **Rules**
 
 - For a **non-stop** train, write the same time in `arrive` and `depart`.
-- Express and passenger trains that stop need a track with a platform: 1, 3, 4, 5 or 8.
+- Express and passenger trains that stop need a track with a platform.
 - All times must be on the same day. A shift cannot run past midnight.
 - One file can have up to 100 trains.
 - Empty lines, and lines that start with `#`, are ignored.
 
 ## 2a. Play it in the game (no code)
 
-1. Open the game and press **Levels**.
+1. Open the game, press **Play** and choose the station.
 2. Under **Your own timetable**, choose easy, medium or hard.
 3. Press **Load a timetable** and choose your file.
 
@@ -50,18 +51,21 @@ If something is wrong, the game lists each line and its problem. Your timetable 
 
 ## 2b. Add it to the game for everyone
 
-1. Put the file in `levels/timetables/`, for example `06-monsoon.csv`.
-2. Add it to the list in `levels/levels.json`. The game shows the levels in this order, and completing one opens the next, so put harder ones later.
+1. Put the file in `levels/timetables/pune/` or `levels/timetables/ratnagiri/`, for example `heavy-rain.csv`.
+2. Add it to the list of that station in `levels/levels.json`. The game shows the levels in this order, and completing one opens the next, so put harder ones later.
 
    ```json
    {
-     "name": "Monsoon Evening",
+     "id": "pune-heavy-rain",
+     "name": "Heavy Rain",
      "description": "One short sentence for the player.",
      "difficulty": "hard",
      "look": "monsoon",
-     "timetable": "06-monsoon.csv"
+     "timetable": "heavy-rain.csv"
    }
    ```
+
+   Scores are saved under `id`. Use a new one for each level, and never change it later.
 
    `look` is `dry`, `monsoon` or `evening`. A timetable you load inside the game gets its look from the difficulty: dry for easy, monsoon for medium, evening for hard.
 
@@ -82,7 +86,8 @@ Times are game time. One real second is ten game seconds.
 ## Tips for a good level
 
 - Start with 3 to 5 minutes between trains. Two minutes is very hard.
-- Trains to Daund fit best on tracks 1 to 4, and trains to Mumbai on tracks 5 to 8. Crossing over blocks the whole junction.
+- At Pune, trains to Daund fit best on tracks 1 to 4, and trains to Mumbai on tracks 5 to 8. Crossing over blocks the whole junction.
 - Leave at least 3 minutes between two trains leaving on the same side. The next station takes only one at a time.
-- Trains that start at PUNE come from the yard on the Daund side 25 minutes before they leave, and hold a platform until then.
-- Trains that end at PUNE unload for 10 minutes. Then the player must send them to the yard.
+- At Ratnagiri, one side of the line holds one train at a time, in either direction. After a train leaves on one side, allow 7 minutes before another arrives there. Mix trains from both sides, or there is nothing to decide.
+- Trains that start here come from the yard on side B 25 minutes before they leave, and hold a platform until then.
+- Trains that end here unload for 10 minutes. Then the player must send them to the yard.

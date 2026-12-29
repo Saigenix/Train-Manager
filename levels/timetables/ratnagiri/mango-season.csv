@@ -1,0 +1,17 @@
+number,name,type,from,to,arrive,depart,track
+G-942,Timber Goods,goods,Goa,Mumbai,16:30,16:44,8
+P-941,Kankavli Passenger,passenger,Mumbai,Goa,16:32,16:37,1
+90943,Kajali Express,express,Mumbai,Goa,16:41,16:46,3
+G-945,Cement Goods,goods,Mumbai,Goa,16:55,17:06,7
+90944,Vashishti Express,express,Goa,Mumbai,16:56,17:01,4
+90946,Pawas Express,express,Goa,Mumbai,17:14,17:19,6
+G-947,Lorry Goods,goods,Mumbai,Goa,17:16,17:30,7
+12052,Jan Shatabdi,express,Goa,Mumbai,17:20,17:25,4
+90948,Ratnadurg Express,express,Goa,Mumbai,17:27,17:32,6
+90949,Malvan Non-stop,express,Goa,Mumbai,17:40,17:40,5
+L-950,Chiplun Local,passenger,Mumbai,RATNAGIRI,17:49,,3
+90951,Savitri Non-stop,express,Mumbai,Goa,17:54,17:54,5
+16345,Netravati,express,Mumbai,Goa,18:00,18:05,1
+G-952,Cement Goods,goods,Mumbai,Goa,18:05,18:19,7
+G-953,Mango Goods,goods,Goa,Mumbai,18:13,18:22,8
+P-954,Khed Passenger,passenger,Mumbai,Goa,18:19,18:24,1

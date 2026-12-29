@@ -1,0 +1,9 @@
+number,name,type,from,to,arrive,depart,track
+G-441,Iron Ore Goods,goods,Mumbai,Goa,13:08,13:17,7
+90442,Malvan Express,express,Goa,Mumbai,13:13,13:18,4
+P-443,Chiplun Passenger,passenger,Goa,Mumbai,13:29,13:34,4
+10103,Mandovi Express,express,Mumbai,Goa,13:30,13:35,1
+90444,Amboli Non-stop,express,Mumbai,Goa,13:44,13:44,5
+90445,Sindhudurg Express,express,Goa,Mumbai,13:54,13:59,4
+L-446,Chiplun Local,passenger,Mumbai,RATNAGIRI,13:54,,1
+90447,Savitri Express,express,Mumbai,Goa,14:08,14:13,3
