@@ -12,17 +12,22 @@ You are the station manager, at Pune or at Ratnagiri. Too many trains, not enoug
 
 ## Promises to the player
 
-1. **The timetable is the truth.** Every train comes from the timetable file. Code never invents one.
+1. **The timetable is the truth.** Every train comes from a timetable file. Code never invents one. Endless mode takes its trains from the timetables of the station and gives them new times, which the player sees half an hour ahead.
 2. **The game warns, you decide.** An unsafe route shows DANGER, but it is allowed. If trains touch, you lose.
 3. **No unfair crash.** Trains outside the station keep their distance by themselves. A player who heeds every warning never crashes.
 4. **No silent refusal.** Every button press gets a clear answer.
 5. **You pay only for delay you cause.** A train that comes late on its own costs nothing for that.
 6. **What you see is what collides.** Drawing and crash checks use the same curves.
 7. **It works on a phone, always in landscape,** by touch, and on a computer by keyboard.
+8. **Good work is rewarded.** Trains on time earn points. Stars count only the points lost, so a bonus never hides a delay.
 
 ## What makes a station
 
-A station must play differently, not only look different. Pune is wide and busy: cross over badly and you block a junction. Ratnagiri is on a single line: every train you send holds another back. All that differs is in `src/core/stations.ts`; a new station needs an entry there, pictures from `tools/paint_ground.py`, and levels.
+A station must play differently, not only look different. Pune is wide and busy: cross over badly and you block a junction. Ratnagiri is on a single line: every train you send holds another back. All that differs is in `src/core/stations.ts`; a new station needs an entry there, pictures from `tools/paint_ground.py`, and levels. Its badges and its endless mode are then made by themselves.
+
+## Generic first
+
+Everything about a level is in its timetable file and its entry in `levels.json`, so a level never needs code. A new feature must work for every station and for players' own timetables. Never write the name of a station or a train into a rule.
 
 ## Architecture
 
@@ -35,7 +40,7 @@ levels/*.csv, levels.json        what happens (data)
         |        ^
  events, state   | commands
         v        |
-   src/app/                      time, levels, saved scores
+   src/app/                      time, levels, badges, saved scores
         |
    src/view/                     draws the core, passes on button presses
 ```

@@ -8,3 +8,6 @@ export function isOpen(levelIds: string[], id: string, completed: (id: string) =
   const index = levelIds.indexOf(id);
   return index <= 0 || levelIds.slice(index - 1).some(completed);
 }
+
+/** One to three stars for a completed shift. Bonuses do not count, so they cannot hide delays. */
+export const starsFor = (pointsLost: number): number => (pointsLost <= 100 ? 3 : pointsLost <= 300 ? 2 : 1);

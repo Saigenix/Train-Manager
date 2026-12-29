@@ -1,3 +1,4 @@
+# goal: on time 10103
 number,name,type,from,to,arrive,depart,track
 G-441,Iron Ore Goods,goods,Mumbai,Goa,13:08,13:17,7
 90442,Malvan Express,express,Goa,Mumbai,13:13,13:18,4

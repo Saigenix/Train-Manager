@@ -15,6 +15,8 @@ export interface Level {
   difficulty: DifficultyName;
   look?: Look;
   csv: string;
+  /** Trains without end, from all timetables of the station. Such a level has no `csv` of its own. */
+  endless?: boolean;
 }
 
 const files = import.meta.glob('../../levels/timetables/*/*.csv', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
@@ -28,6 +30,12 @@ export const LEVELS: Level[] = Object.entries(list).flatMap(([station, levels]) 
 
 export const stationOf = (level: Level): Station => stationById(level.station ?? 'pune');
 export const levelsAt = (station: Station): Level[] => LEVELS.filter((level) => level.station === station.id);
+
+/** Every station has an endless mode, made from its own levels. */
+export const endlessAt = (station: Station): Level => ({
+  id: `endless-${station.id}`, station: station.id, name: `Endless ${station.name}`,
+  description: 'Trains come faster and faster. How many can you handle?', difficulty: 'medium', look: 'dry', csv: '', endless: true,
+});
 
 const LOOK_BY_DIFFICULTY: Record<DifficultyName, Look> = { easy: 'dry', medium: 'monsoon', hard: 'evening' };
 

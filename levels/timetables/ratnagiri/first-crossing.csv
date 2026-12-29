@@ -1,3 +1,4 @@
+# goal: on time 12051
 number,name,type,from,to,arrive,depart,track
 12051,Jan Shatabdi,express,Mumbai,Goa,11:20,11:25,1
 P-421,Kankavli Passenger,passenger,Goa,Mumbai,11:20,11:25,4

@@ -29,6 +29,7 @@ export function knowMore(openStations: () => void): Node[] {
     h('p', {}, 'If something is wrong, the game tells you the line and the problem. Your level stays in this browser and is never locked.'),
     h('table', { class: 'columns' }, h('tbody', {}, ...COLUMNS.map(([name, about]) => h('tr', {}, h('th', {}, name), h('td', {}, about))))),
     h('p', {}, 'For a non-stop train, write the same time in arrive and depart. Trains that stop need a platform: track 1, 3, 4, 5 or 8 at Pune, and 1, 3, 4 or 6 at Ratnagiri. Goods trains do not.'),
+    h('p', {}, 'To give your level a goal for an extra star, add a line such as “# goal: on time 12124”, “# goal: streak 5” or “# goal: no danger”.'),
     h('p', {}, h('button', { click: openStations }, 'Choose a station'), ' ', link(GUIDE, 'Read the full guide')),
 
     h('h3', {}, 'Coming soon: station editor'),

@@ -61,6 +61,11 @@ export class Hud {
     this.lastRefresh = now;
     setText(byId('clock'), formatClock(sim.now));
     setText(byId('score'), String(sim.score));
+    // From two in a row there is something to keep.
+    byId('streak').hidden = sim.streak < 2;
+    setText(byId('streak').querySelector('b')!, String(sim.streak));
+    byId('handled').hidden = !this.game.level?.endless;
+    setText(byId('handled').querySelector('b')!, String(sim.handled));
     setText(byId('speed'), `${this.game.speed}x`);
     setText(byId('pause'), this.game.paused ? 'Play' : 'Pause');
     for (const side of ['A', 'B'] as const) {

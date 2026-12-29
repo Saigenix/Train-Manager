@@ -1,6 +1,7 @@
 import './style.css';
 import { Game } from './app/game';
 import { LEVELS, lookOf, stationOf, type Level } from './app/levels';
+import { settle } from './app/results';
 import { storage } from './app/storage';
 import type { TrackId } from './core/types';
 import { Dialogs } from './view/dialogs';
@@ -8,6 +9,7 @@ import { byId } from './view/dom';
 import { Hud } from './view/hud';
 import { Sounds } from './view/sounds';
 import { StationView } from './view/stationView';
+import { Vibration } from './view/vibration';
 
 /** Joins the parts together. Nothing else knows about all of them. */
 const tooNarrow = matchMedia('(orientation: portrait) and (max-width: 700px) and (pointer: fine)');
@@ -15,16 +17,24 @@ const CRASH_PAUSE_MS = 1400;
 const END_PAUSE_MS = 600;
 
 const game: Game = new Game({
-  started({ station: place }, level) {
+  started({ station: place }, level, goal) {
     station.reset();
     station.show(place, lookOf(level));
     hud.reset(level.name, place);
-    hud.say(`${level.name}: the corners show the next trains.`, 'info');
+    hud.say(goal ? `Goal: ${goal}.` : `${level.name}: the corners show the next trains.`, 'info');
   },
-  message: (text, tone) => hud.say(text, tone),
-  train: (what) => void sounds.play(what === 'departed' ? 'horn' : 'chime'),
+  message(text, tone) {
+    hud.say(text, tone);
+    if (tone === 'danger') vibration.buzz('danger');
+  },
+  train(what) {
+    sounds.play(what === 'departed' ? 'horn' : 'chime');
+    if (what === 'waiting') vibration.buzz('waiting');
+  },
+  bonus: (train, points) => station.showBonus(train, points),
   ended(outcome) {
     const { sim, level } = game;
+    const result = settle(sim!, level!);
     if (outcome.kind === 'crash') {
       hud.say('CRASH!', 'danger');
       station.showCrash(outcome.at);
@@ -32,7 +42,7 @@ const game: Game = new Game({
     }
     setTimeout(() => {
       // The player may already have started another shift.
-      if (game.sim === sim) dialogs.openResult(sim!, level!, outcome);
+      if (game.sim === sim) dialogs.openResult(sim!, level!, outcome, result);
     }, outcome.kind === 'crash' ? CRASH_PAUSE_MS : END_PAUSE_MS);
   },
   draw(sim, blend) {
@@ -46,6 +56,7 @@ const game: Game = new Game({
 });
 
 const sounds = new Sounds(storage.sound, { trains: storage.volume('trains'), station: storage.volume('station') });
+const vibration = new Vibration(storage.vibration);
 const hud = new Hud(game);
 const station = new StationView(byId('stage'), byId<SVGSVGElement>('station'), byId<SVGSVGElement>('ground'), (button) => game.press(button), (number) => game.cancelRoute(number));
 const dialogs = new Dialogs({
@@ -59,6 +70,10 @@ const dialogs = new Dialogs({
   setVolume(group, volume) {
     storage.setVolume(group, volume);
     sounds.setVolume(group, volume);
+  },
+  setVibration(on) {
+    storage.setVibration(on);
+    vibration.setEnabled(on);
   },
   tryOut: (group) => void sounds.tryOut(group),
 });
@@ -77,7 +92,7 @@ function goLandscape(): void {
 }
 
 const togglePause = () => { game.paused = !game.paused; };
-const showTimetable = () => { if (game.sim) dialogs.openTimetable(game.sim); };
+const showTimetable = () => { if (game.sim) dialogs.openTimetable(game.sim, game.goalWords); };
 byId('pause').addEventListener('click', togglePause);
 byId('speed').addEventListener('click', () => game.changeSpeed());
 byId('show-settings').addEventListener('click', () => dialogs.openSettings());

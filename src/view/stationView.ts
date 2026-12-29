@@ -1,9 +1,10 @@
 import type { Look } from '../app/levels';
-import { WORLD } from '../core/layout';
+import { pointAt, WORLD } from '../core/layout';
 import type { Button } from '../core/panel';
 import { PUNE, type Station } from '../core/stations';
 import type { Simulation } from '../core/simulation';
 import { MINUTE } from '../core/time';
+import type { Train } from '../core/train';
 import type { Point } from '../core/types';
 import { coachPaint } from './coach';
 import { s } from './dom';
@@ -11,6 +12,9 @@ import { PanelView } from './panelView';
 import { Ground } from './ground';
 import { drawSigns } from './scenery';
 import { TrainsView } from './trainsView';
+
+/** As long as its animation in style.css. */
+const BONUS_SHOWN_MS = 1600;
 
 /** The top-down picture. It only reads the simulation. */
 export class StationView {
@@ -61,6 +65,14 @@ export class StationView {
     const hour = sim.now / (60 * MINUTE);
     // The evening picture is dark already.
     this.dusk.setAttribute('opacity', this.stage.dataset.look === 'evening' ? '0' : (0.34 * darkness(hour)).toFixed(2));
+  }
+
+  /** The points float up from the train that earned them. */
+  showBonus(train: Train, points: number): void {
+    const { x, y } = pointAt(train.geometry, train.position);
+    const text = s('text', { class: 'bonus', x, y: y - 16 }, `+${points}`);
+    this.effects.append(text);
+    setTimeout(() => text.remove(), BONUS_SHOWN_MS);
   }
 
   showCrash({ x, y }: Point): void {

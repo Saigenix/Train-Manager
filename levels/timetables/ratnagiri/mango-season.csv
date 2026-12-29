@@ -1,3 +1,4 @@
+# goal: on time G-953
 number,name,type,from,to,arrive,depart,track
 G-942,Timber Goods,goods,Goa,Mumbai,16:30,16:44,8
 P-941,Kankavli Passenger,passenger,Mumbai,Goa,16:32,16:37,1
