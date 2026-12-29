@@ -6,7 +6,7 @@ A browser game about running a busy Indian station. There are two stations, Pune
 
 At Pune, trains each way have their own line. At Ratnagiri, as on the real Konkan Railway, both ways share a single line, so you choose who goes first.
 
-Trains that leave on time earn bonus points, more for each one in a row. Every level has up to three stars, a goal for one more, and a badge for a perfect shift. In endless mode, trains come faster and faster until you lose.
+Trains that leave on time earn bonus points, more for each one in a row. Every level has up to three stars, a goal for one more, and a badge for a perfect shift. In endless mode, which has its own button on the start screen, trains come faster and faster until you lose.
 
 Complete a level to open the next one at that station. The four corners of the screen list the next trains, so you rarely need the full timetable.
 
