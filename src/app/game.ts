@@ -7,7 +7,7 @@ import type { Command, Outcome, Side } from '../core/types';
 import type { Level } from './levels';
 
 const STEP = 0.25;
-const GAME_SECONDS_PER_SECOND = 10;
+export const GAME_SECONDS_PER_SECOND = 10;
 export const SPEEDS = [1, 2, 4] as const;
 
 export type Tone = 'info' | 'refused' | 'danger';

@@ -25,7 +25,8 @@ button.main { background: var(--sign); border-color: var(--sign); color: var(--i
 .card b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .card.waiting { background: #7d2a1f; }
 .clear { bottom: 10px; }
-.clear[data-state=asked] { background: #6b5a1c; }
+.clear[data-state=asked], .clear[data-state=busy] { background: #6b5a1c; }
+.clear[data-state=refused] { background: #8f2a20; }
 .clear[data-state=granted] { background: var(--green); border-color: #6fd39a; }
 #message { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: max-content; max-width: 58%; margin: 0; padding: 7px 16px; border-radius: 6px; background: var(--panel); text-align: center; font-size: 15px; }
 #message:empty { display: none; }

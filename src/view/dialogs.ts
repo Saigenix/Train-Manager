@@ -28,7 +28,8 @@ const HELP: Page[] = [
     'Press the junction where the train is, then a track. A is the Mumbai side, B the Daund side.',
     'Trains that stop need a platform: tracks 1, 3, 4, 5 or 8. The corner card shows the planned track.'] },
   { title: 'Send a train out', keys: ['Ask Line Clear', '1', 'B'], text: [
-    'First ask the next station for Line Clear. When it is green, press the track, then the junction the train leaves by.',
+    'First ask the next station for Line Clear. When it is green, press the track, then the junction the train leaves by. Each Line Clear is for one train.',
+    'Line busy means your last train is still ahead. Not clear means the next station needs time; that wait costs no points. Both turn green after the countdown.',
     'A green track button means its train is ready to leave. Trains that end here go to the yard by B, with no Line Clear.'] },
   { title: 'Pass a train through', keys: ['A', '6', 'B'], text: [
     'Non-stop trains use a middle track: 2, 6 or 7. Get Line Clear, then press all three buttons without a long pause.',

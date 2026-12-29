@@ -1,4 +1,4 @@
-import type { Game, Tone } from '../app/game';
+import { GAME_SECONDS_PER_SECOND, type Game, type Tone } from '../app/game';
 import type { Button } from '../core/panel';
 import type { Simulation } from '../core/simulation';
 import { formatClock, MINUTE } from '../core/time';
@@ -59,10 +59,13 @@ export class Hud {
 
   private drawLineClear(sim: Simulation, side: Side): void {
     const button = byId(`clear-${side}`);
-    const { state } = sim.lineClear[side];
-    if (button.dataset.state === state) return;
-    button.dataset.state = state;
-    setText(button, { none: 'Ask Line Clear', asked: 'Asking…', granted: 'Line is clear' }[state] + ` (${SIDE_NAME[side]})`);
+    const { kind, wait } = sim.lineClear[side].status(sim.now);
+    const countdown = `${Math.ceil(wait / (GAME_SECONDS_PER_SECOND * this.game.speed))}s`;
+    const text = {
+      none: 'Ask Line Clear', asked: 'Asking…', busy: `Line busy ${countdown}`, refused: `Not clear ${countdown}`, granted: 'Line is clear',
+    }[kind];
+    if (button.dataset.state !== kind) button.dataset.state = kind;
+    setText(button, `${text} (${SIDE_NAME[side]})`);
   }
 
   private drawArrivals(sim: Simulation, side: Side): void {
