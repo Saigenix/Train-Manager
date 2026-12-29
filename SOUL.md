@@ -4,7 +4,7 @@ What this game is, and the rules that keep it that way. Read this before you cha
 
 ## The feeling
 
-You are the station manager at Pune. Too many trains, not enough tracks, and every one of them matters to somebody. The game should feel busy, fair and Indian.
+You are the station manager, at Pune or at Ratnagiri. Too many trains, not enough tracks, and every one of them matters to somebody. The game should feel busy, fair and Indian.
 
 - **Busy:** there is always a next decision.
 - **Fair:** when you lose, you know why, and it was your choice.
@@ -19,6 +19,10 @@ You are the station manager at Pune. Too many trains, not enough tracks, and eve
 5. **You pay only for delay you cause.** A train that comes late on its own costs nothing for that.
 6. **What you see is what collides.** Drawing and crash checks use the same curves.
 7. **It works on a phone, always in landscape,** by touch, and on a computer by keyboard.
+
+## What makes a station
+
+A station must play differently, not only look different. Pune is wide and busy: cross over badly and you block a junction. Ratnagiri is on a single line: every train you send holds another back. All that differs is in `src/core/stations.ts`; a new station needs an entry there, pictures from `tools/paint_ground.py`, and levels.
 
 ## Architecture
 
@@ -43,7 +47,7 @@ levels/*.csv, levels.json        what happens (data)
 | Observer | `Simulation.on` | The core reports news without knowing who listens. |
 | State machine | `Train.state` | A train is always in exactly one clear state. |
 | Fixed time step | `Game.frame` | The same presses give the same result on any device. The view blends between steps. |
-| Data-driven levels | `levels/` | A new level needs no code. |
+| Data-driven levels and stations | `levels/`, `stations.ts` | A new level needs no code, and a new station no new rules. |
 
 ## Rules for the code
 

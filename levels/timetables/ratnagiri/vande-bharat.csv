@@ -1,0 +1,15 @@
+number,name,type,from,to,arrive,depart,track
+90521,Jaigad Express,express,Goa,Mumbai,10:06,10:11,4
+90522,Vashishti Express,express,Goa,Mumbai,10:11,10:16,6
+P-523,Chiplun Passenger,passenger,Goa,Mumbai,10:27,10:32,4
+90524,Sindhudurg Express,express,Mumbai,Goa,10:27,10:32,1
+G-525,Mango Goods,goods,Goa,Mumbai,10:42,10:55,8
+22229,Vande Bharat,express,Mumbai,Goa,10:45,10:50,1
+P-526,Chiplun Passenger,passenger,Mumbai,Goa,10:51,10:56,3
+90527,Amboli Non-stop,express,Goa,Mumbai,11:04,11:04,5
+L-528,Rajapur Local,passenger,RATNAGIRI,Goa,,11:09,6
+G-529,Iron Ore Goods,goods,Goa,Mumbai,11:17,11:30,8
+12051,Jan Shatabdi,express,Mumbai,Goa,11:20,11:25,1
+90530,Devgad Express,express,Mumbai,Goa,11:27,11:32,3
+90531,Savitri Non-stop,express,Mumbai,Goa,11:38,11:38,5
+90532,Malvan Express,express,Mumbai,Goa,11:43,11:48,1

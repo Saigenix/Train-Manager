@@ -43,7 +43,7 @@ export class TrainsView {
 
   private create(train: Train): Drawing {
     const livery = liveryFor(train);
-    const goods = train.service.type === 'goods';
+    const goods = train.service.type !== 'goods' ? null : /lorry/i.test(train.service.name) ? 'lorries' : 'mixed';
     const coaches = Array.from({ length: TRAIN_SPECS[train.service.type].coaches }, (_, i) => drawCoach(livery, i, goods));
     const label = s('text', { class: 'train-name' }, train.service.name);
     const group = s('g', {}, ...coaches, label);

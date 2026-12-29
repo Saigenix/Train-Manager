@@ -1,0 +1,26 @@
+number,name,type,from,to,arrive,depart,track
+90281,Rajgad Express,express,Daund,Mumbai,06:33,06:38,8
+L-282,Lonavala Local,passenger,Mumbai,PUNE,06:36,,1
+90284,Panchgani Express,express,Daund,Mumbai,06:40,06:45,5
+90283,Indrayani Valley Non-stop,express,Mumbai,Daund,06:41,06:41,2
+L-285,Lonavala Local,passenger,Mumbai,PUNE,06:46,,3
+90286,Mula Express,express,Daund,Mumbai,06:47,06:52,4
+90287,Mutha Non-stop,express,Mumbai,Daund,06:50,06:50,2
+P-288,Satara Passenger,passenger,Mumbai,Daund,06:56,07:01,1
+G-289,Cement Goods,goods,Daund,Mumbai,06:57,07:11,7
+L-290,Lonavala Local,passenger,Mumbai,PUNE,07:02,,3
+90291,Sahyadri Express,express,Daund,Mumbai,07:02,07:07,5
+90292,Koyna Valley Non-stop,express,Mumbai,Daund,07:07,07:07,2
+90293,Torna Express,express,Mumbai,Daund,07:11,07:16,1
+90294,Krishna Express,express,Daund,Mumbai,07:14,07:19,5
+12124,Deccan Queen,express,PUNE,Mumbai,,07:15,8
+90295,Sinhagad Express,express,Daund,Mumbai,07:18,07:23,4
+L-296,Lonavala Local,passenger,Mumbai,PUNE,07:21,,1
+P-297,Daund Passenger,passenger,Daund,Mumbai,07:22,07:27,8
+G-298,Sugar Goods,goods,Daund,Mumbai,07:25,07:39,7
+90300,Indapur Express,express,Daund,Mumbai,07:30,07:35,5
+P-299,Daund Passenger,passenger,Mumbai,Daund,07:31,07:36,3
+90301,Bhima Express,express,Mumbai,Daund,07:35,07:40,4
+P-302,Daund Passenger,passenger,Daund,Mumbai,07:38,07:43,8
+L-303,Lonavala Local,passenger,Mumbai,PUNE,07:40,,1
+P-304,Daund Passenger,passenger,Daund,Mumbai,07:44,07:49,5

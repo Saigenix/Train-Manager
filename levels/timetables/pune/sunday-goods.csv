@@ -1,0 +1,13 @@
+number,name,type,from,to,arrive,depart,track
+90221,Sahyadri Express,express,Mumbai,Daund,13:11,13:16,1
+P-222,Daund Passenger,passenger,Daund,Mumbai,13:11,13:16,8
+90223,Mula Express,express,Daund,Mumbai,13:18,13:23,5
+P-224,Satara Passenger,passenger,Mumbai,Daund,13:24,13:29,1
+G-225,Oil Goods,goods,Mumbai,Daund,13:27,13:38,2
+90226,Bhima Non-stop,express,Daund,Mumbai,13:35,13:35,6
+90227,Koyna Valley Express,express,Mumbai,Daund,13:40,13:45,1
+90228,Krishna Non-stop,express,Daund,Mumbai,13:40,13:40,6
+G-229,Onion Goods,goods,Daund,Mumbai,13:44,13:56,7
+L-230,Lonavala Local,passenger,Mumbai,PUNE,13:49,,3
+G-231,Oil Goods,goods,Mumbai,Daund,14:00,14:10,2
+G-232,Steel Goods,goods,Daund,Mumbai,14:01,14:11,7

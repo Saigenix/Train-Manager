@@ -1,0 +1,16 @@
+number,name,type,from,to,arrive,depart,track
+91161,Ratnadurg Express,express,Mumbai,Goa,09:09,09:14,1
+91162,Bhatye Express,express,Goa,Mumbai,09:11,09:16,4
+91163,Amboli Non-stop,express,Goa,Mumbai,09:24,09:24,5
+91164,Malvan Express,express,Goa,Mumbai,09:29,09:34,4
+91165,Devgad Express,express,Mumbai,Goa,09:31,09:36,1
+91166,Kajali Non-stop,express,Mumbai,Goa,09:43,09:43,5
+91167,Gad River Express,express,Goa,Mumbai,09:52,09:57,4
+P-1168,Kankavli Passenger,passenger,Mumbai,Goa,09:52,09:57,1
+91169,Savitri Express,express,Goa,Mumbai,10:06,10:11,4
+G-1170,Mango Goods,goods,Goa,Mumbai,10:14,10:27,8
+P-1171,Khed Passenger,passenger,Mumbai,Goa,10:18,10:23,1
+91172,Jaigad Express,express,Mumbai,Goa,10:23,10:28,3
+91173,Pawas Non-stop,express,Mumbai,Goa,10:34,10:34,5
+G-1175,Timber Goods,goods,Mumbai,Goa,10:40,10:49,7
+P-1174,Chiplun Passenger,passenger,Goa,Mumbai,10:41,10:46,4

@@ -7,8 +7,8 @@ export interface NextTrain {
   train: Train;
   /** Expected time, with any late running the timetable already knows of. */
   at: number;
-  /** later: not here yet. coming: in sight. waiting: held at the signal. ready: may leave now. */
-  state: 'later' | 'coming' | 'waiting' | 'ready';
+  /** later: not here yet. held: kept at the next station, because the player has the line. coming: in sight. waiting: held at the signal. ready: may leave now. */
+  state: 'later' | 'held' | 'coming' | 'waiting' | 'ready';
 }
 
 const byTime = (a: NextTrain, b: NextTrain) => a.at - b.at;
@@ -19,8 +19,8 @@ export function comingIn(sim: Simulation, side: Side): NextTrain[] {
     .filter((t) => t.entersBy === side && !t.arrival && (t.state === 'scheduled' || t.state === 'approaching' || t.state === 'waiting'))
     .map((train): NextTrain => ({
       train,
-      at: train.expectedArrival,
-      state: train.state === 'waiting' ? 'waiting' : train.state === 'approaching' ? 'coming' : 'later',
+      at: train.expectedArrival + (train.state === 'scheduled' ? Math.max(0, sim.now - train.appearsAt) : 0),
+      state: train.state === 'waiting' ? 'waiting' : train.state === 'approaching' ? 'coming' : train.held ? 'held' : 'later',
     }))
     .sort(byTime);
 }

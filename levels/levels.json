@@ -1,39 +1,166 @@
 {
-  "levels": [
+  "pune": [
     {
+      "id": "01-first-day.csv",
       "name": "First Day",
       "description": "A quiet hour. Learn to bring trains in, send them out and pass one through.",
       "difficulty": "easy",
       "look": "dry",
-      "timetable": "01-first-day.csv"
+      "timetable": "first-day.csv"
     },
     {
+      "id": "02-morning-locals.csv",
       "name": "Morning Locals",
       "description": "The Deccan Queen leaves at 07:15, with locals all around it.",
       "difficulty": "easy",
       "look": "dry",
-      "timetable": "02-morning-locals.csv"
+      "timetable": "morning-locals.csv"
     },
     {
+      "id": "pune-sunday-goods",
+      "name": "Sunday Goods",
+      "description": "Four long goods trains fill the middle tracks. All trains are on time.",
+      "difficulty": "easy",
+      "look": "dry",
+      "timetable": "sunday-goods.csv"
+    },
+    {
+      "id": "03-goods-and-expresses.csv",
       "name": "Goods and Expresses",
       "description": "Slow goods trains get in the way. Some trains now run late, and Line Clear can lapse.",
       "difficulty": "medium",
       "look": "monsoon",
-      "timetable": "03-goods-and-expresses.csv"
+      "timetable": "goods-and-expresses.csv"
     },
     {
+      "id": "pune-monsoon-morning",
+      "name": "Monsoon Morning",
+      "description": "Rain, late trains and a full hour of expresses.",
+      "difficulty": "medium",
+      "look": "monsoon",
+      "timetable": "monsoon-morning.csv"
+    },
+    {
+      "id": "04-evening-shift.csv",
       "name": "Evening Shift",
-      "description": "Jhelum, Azad Hind, Vande Bharat and Deccan Queen in one long evening.",
+      "description": "Jhelum and Azad Hind leave from here, and the evening crowd wants to go home.",
       "difficulty": "medium",
       "look": "evening",
-      "timetable": "04-evening-shift.csv"
+      "timetable": "evening-shift.csv"
     },
     {
+      "id": "pune-office-rush",
+      "name": "Office Rush",
+      "description": "Locals and expresses every few minutes, and the Deccan Queen must not wait.",
+      "difficulty": "medium",
+      "look": "dry",
+      "timetable": "office-rush.csv"
+    },
+    {
+      "id": "05-festival-rush.csv",
       "name": "Festival Rush",
       "description": "Special trains everywhere, many of them late. Every platform is wanted.",
       "difficulty": "hard",
       "look": "evening",
-      "timetable": "05-festival-rush.csv"
+      "timetable": "festival-rush.csv"
+    },
+    {
+      "id": "pune-night-mail",
+      "name": "Night Mail",
+      "description": "Vande Bharat, Deccan Queen and long expresses, one behind the other.",
+      "difficulty": "hard",
+      "look": "evening",
+      "timetable": "night-mail.csv"
+    },
+    {
+      "id": "pune-full-house",
+      "name": "Full House",
+      "description": "The most trains Pune has ever seen. Good luck.",
+      "difficulty": "hard",
+      "look": "monsoon",
+      "timetable": "full-house.csv"
+    }
+  ],
+  "ratnagiri": [
+    {
+      "id": "ratnagiri-first-crossing",
+      "name": "First Crossing",
+      "description": "Trains both ways share one line. Learn to let one in before you send one out.",
+      "difficulty": "easy",
+      "look": "monsoon",
+      "timetable": "first-crossing.csv"
+    },
+    {
+      "id": "ratnagiri-mandovi-day",
+      "name": "Mandovi Day",
+      "description": "The Mandovi Express stops for lunch. Keep the line open for it.",
+      "difficulty": "easy",
+      "look": "dry",
+      "timetable": "mandovi-day.csv"
+    },
+    {
+      "id": "ratnagiri-early-local",
+      "name": "Early Local",
+      "description": "The Diva Passenger leaves at 05:35, and the Konkan Kanya comes ten minutes later.",
+      "difficulty": "easy",
+      "look": "dry",
+      "timetable": "early-local.csv"
+    },
+    {
+      "id": "ratnagiri-lorries-on-rails",
+      "name": "Lorries on Rails",
+      "description": "Goods trains carry whole lorries here. Give them the yard: tracks 7, 8 and 9.",
+      "difficulty": "medium",
+      "look": "monsoon",
+      "timetable": "lorries-on-rails.csv"
+    },
+    {
+      "id": "ratnagiri-tutari-morning",
+      "name": "Tutari Morning",
+      "description": "Trains run late in the rain, and a late train still wants the line.",
+      "difficulty": "medium",
+      "look": "monsoon",
+      "timetable": "tutari-morning.csv"
+    },
+    {
+      "id": "ratnagiri-vande-bharat",
+      "name": "Vande Bharat Day",
+      "description": "Vande Bharat and Jan Shatabdi within the hour. Clear the way.",
+      "difficulty": "medium",
+      "look": "dry",
+      "timetable": "vande-bharat.csv"
+    },
+    {
+      "id": "ratnagiri-mango-season",
+      "name": "Mango Season",
+      "description": "Extra goods trains, because the mangoes cannot wait.",
+      "difficulty": "medium",
+      "look": "dry",
+      "timetable": "mango-season.csv"
+    },
+    {
+      "id": "ratnagiri-ganpati-rush",
+      "name": "Ganpati Rush",
+      "description": "All of Mumbai goes home to Konkan. The single line has no room to spare.",
+      "difficulty": "hard",
+      "look": "monsoon",
+      "timetable": "ganpati-rush.csv"
+    },
+    {
+      "id": "ratnagiri-last-trains",
+      "name": "Last Trains",
+      "description": "Tutari and Matsyagandha run for Mumbai through a busy night.",
+      "difficulty": "hard",
+      "look": "evening",
+      "timetable": "last-trains.csv"
+    },
+    {
+      "id": "ratnagiri-monsoon-night",
+      "name": "Monsoon Night",
+      "description": "Dark, wet and full. Every crossing counts.",
+      "difficulty": "hard",
+      "look": "evening",
+      "timetable": "monsoon-night.csv"
     }
   ]
 }

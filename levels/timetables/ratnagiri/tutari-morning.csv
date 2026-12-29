@@ -1,0 +1,14 @@
+number,name,type,from,to,arrive,depart,track
+90501,Pawas Express,express,Goa,Mumbai,07:34,07:39,4
+G-502,Mango Goods,goods,Goa,Mumbai,07:40,07:51,8
+90503,Ratnadurg Non-stop,express,Mumbai,Goa,07:47,07:47,5
+L-504,Rajapur Local,passenger,RATNAGIRI,Goa,,07:54,1
+P-505,Khed Passenger,passenger,Mumbai,Goa,07:59,08:04,1
+11003,Tutari Express,express,Mumbai,Goa,08:10,08:15,1
+90506,Amboli Express,express,Goa,Mumbai,08:12,08:17,4
+90507,Gad River Non-stop,express,Goa,Mumbai,08:23,08:23,5
+90508,Vashishti Express,express,Goa,Mumbai,08:29,08:34,4
+P-509,Kankavli Passenger,passenger,Mumbai,Goa,08:31,08:36,1
+90510,Sindhudurg Express,express,Mumbai,Goa,08:43,08:48,1
+G-511,Lorry Goods,goods,Goa,Mumbai,08:45,08:55,8
+90512,Devgad Express,express,Mumbai,Goa,08:50,08:55,3

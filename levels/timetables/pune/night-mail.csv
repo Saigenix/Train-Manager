@@ -1,0 +1,31 @@
+number,name,type,from,to,arrive,depart,track
+L-301,Lonavala Local,passenger,Mumbai,PUNE,19:06,,3
+22225,Vande Bharat,express,Mumbai,Daund,19:10,19:15,1
+90302,Mula Express,express,Daund,Mumbai,19:11,19:16,8
+90303,Rajgad Express,express,Daund,Mumbai,19:16,19:21,5
+90304,Sahyadri Express,express,Mumbai,Daund,19:18,19:23,4
+P-305,Satara Passenger,passenger,Daund,Mumbai,19:22,19:27,8
+G-306,Grain Goods,goods,Mumbai,Daund,19:24,19:33,2
+90307,Panchgani Express,express,Daund,Mumbai,19:27,19:32,5
+P-308,Daund Passenger,passenger,Daund,Mumbai,19:31,19:36,4
+P-309,Daund Passenger,passenger,Mumbai,Daund,19:35,19:40,1
+G-310,Cement Goods,goods,Daund,Mumbai,19:35,19:46,7
+P-311,Satara Passenger,passenger,Mumbai,Daund,19:39,19:44,3
+90312,Mutha Non-stop,express,Daund,Mumbai,19:42,19:42,6
+90313,Indapur Express,express,Mumbai,Daund,19:45,19:50,1
+90315,Krishna Express,express,Mumbai,Daund,19:49,19:54,3
+90314,Indrayani Valley Non-stop,express,Daund,Mumbai,19:50,19:50,6
+90316,Sinhagad Express,express,Daund,Mumbai,19:53,19:58,8
+90317,Torna Express,express,Mumbai,Daund,19:56,20:01,1
+90318,Bhima Non-stop,express,Daund,Mumbai,20:02,20:02,6
+90319,Koyna Valley Non-stop,express,Mumbai,Daund,20:05,20:05,2
+G-320,Sugar Goods,goods,Daund,Mumbai,20:08,20:22,7
+90321,Bhima Express,express,Mumbai,Daund,20:08,20:13,1
+90322,Koyna Valley Express,express,Daund,Mumbai,20:12,20:17,8
+90323,Indrayani Valley Non-stop,express,Mumbai,Daund,20:17,20:17,2
+90324,Krishna Express,express,Daund,Mumbai,20:21,20:26,5
+G-325,Oil Goods,goods,Mumbai,Daund,20:22,20:31,2
+12123,Deccan Queen,express,Mumbai,PUNE,20:25,,1
+90326,Indapur Express,express,Daund,Mumbai,20:26,20:31,8
+L-327,Lonavala Local,passenger,Mumbai,PUNE,20:29,,3
+90328,Torna Express,express,Daund,Mumbai,20:30,20:35,4

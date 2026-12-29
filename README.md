@@ -1,10 +1,12 @@
 # Indian Station Manager
 
-A browser game about running a busy Indian station. Bring trains in, send them out, pass the non-stop ones through the middle, and do not let them crash.
+A browser game about running a busy Indian station. There are two stations, Pune and Ratnagiri, with ten levels each. Bring trains in, send them out, pass the non-stop ones through the middle, and do not let them crash.
 
 **Play it:** https://saigenix.github.io/Train-Manager/
 
-Complete a level to open the next one. The four corners of the screen list the next trains, so you rarely need the full timetable.
+At Pune, trains each way have their own line. At Ratnagiri, as on the real Konkan Railway, both ways share a single line, so you choose who goes first.
+
+Complete a level to open the next one at that station. The four corners of the screen list the next trains, so you rarely need the full timetable.
 
 ## Run it
 
@@ -21,12 +23,13 @@ npm run build      # make the finished game in dist/
 
 | Task | Press |
 |---|---|
-| Bring a train in | its junction (**A** Mumbai, **B** Daund), then a track |
+| Bring a train in | its junction (**A** left, **B** right), then a track |
 | Send a train out | **Ask Line Clear**, then its track, then the junction |
-| Pass a train through | junction, middle track (2, 6 or 7), other junction |
+| Pass a train through | junction, a track with no platform, other junction |
+| Give Line Clear back (Ratnagiri) | the green Line Clear button |
 | Cancel a route | tap the white line |
 
-Keyboard: `A` `B` `1`-`8`, `M` and `D` for Line Clear from Mumbai and Daund, `T` timetable, `P` pause.
+Keyboard: `A` `B` `1`-`9`, `M` and `D` for Line Clear on the left and right, `T` timetable, `P` pause.
 
 On a phone, the game is always landscape, even when rotation is locked.
 
@@ -47,4 +50,4 @@ GitHub Actions tests and builds every pull request. When `main` changes, it also
 - [Sound credits](src/sounds/CREDITS.md)
 - [Design](docs/superpowers/specs/2026-12-29-pune-station-master-design.md)
 
-Published train times come from public timetable sites and may be out of date. Trains numbered 90xxx, `L-`, `P-` and `G-` are made up. This is a game, not a guide to travel or to railway safety.
+Known trains use published or approximate times, which may be out of date. Ratnagiri has four platforms and nine tracks here; the real one has three and six. Trains numbered 90xxx, 91xxx, `L-`, `P-` and `G-` are made up. This is a game, not a guide to travel or to railway safety.

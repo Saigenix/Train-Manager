@@ -1,6 +1,6 @@
 import './style.css';
 import { Game } from './app/game';
-import { LEVELS, lookOf, type Level } from './app/levels';
+import { LEVELS, lookOf, stationOf, type Level } from './app/levels';
 import { storage } from './app/storage';
 import type { TrackId } from './core/types';
 import { Dialogs } from './view/dialogs';
@@ -15,10 +15,10 @@ const CRASH_PAUSE_MS = 1400;
 const END_PAUSE_MS = 600;
 
 const game: Game = new Game({
-  started(_sim, level) {
+  started({ station: place }, level) {
     station.reset();
-    station.show(lookOf(level));
-    hud.reset(level.name);
+    station.show(place, lookOf(level));
+    hud.reset(level.name, place);
     hud.say(`${level.name}: the corners show the next trains.`, 'info');
   },
   message: (text, tone) => hud.say(text, tone),
@@ -88,7 +88,10 @@ byId('show-levels').addEventListener('click', () => dialogs.openLevels());
 addEventListener('keydown', (event) => {
   if (dialogs.open || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
   const key = event.key.toLowerCase();
-  if (key >= '1' && key <= '8' && key.length === 1) game.press(Number(key) as TrackId);
+  if (key >= '1' && key <= '9' && key.length === 1) {
+    const track = Number(key) as TrackId;
+    if (game.sim?.station.tracks[track - 1]) game.press(track);
+  }
   else if (key === 'a' || key === 'b') game.press(key.toUpperCase() as 'A' | 'B');
   else if (key === 'm') game.askLineClear('A');
   else if (key === 'd') game.askLineClear('B');
@@ -101,7 +104,7 @@ document.addEventListener('visibilitychange', () => {
   else sounds.wake();
 });
 
-station.show(lookOf(LEVELS[0]));
+station.show(stationOf(LEVELS[0]), lookOf(LEVELS[0]));
 dialogs.openStart();
 
 requestAnimationFrame(function loop(now) {

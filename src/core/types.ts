@@ -1,20 +1,20 @@
 /** Words shared by the whole game. */
 
-/** Junction A is on the Mumbai side, junction B on the Daund side. */
+/** Junction A is on the left, junction B on the right. */
 export type Side = 'A' | 'B';
-/** E runs from Mumbai towards Daund, W the other way. */
+/** E runs from side A towards side B, W the other way. */
 export type Direction = 'E' | 'W';
-export type TrackId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+export type TrackId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type TrainType = 'express' | 'passenger' | 'goods';
-export type Place = 'Mumbai' | 'Daund' | 'PUNE';
 
 /** One line of a timetable. Times are seconds after midnight. */
 export interface Service {
   number: string;
   name: string;
   type: TrainType;
-  from: Place;
-  to: Place;
+  /** A side of the station, or the station itself. See Station.sides and Station.home. */
+  from: string;
+  to: string;
   arrive: number | null;
   depart: number | null;
   track: TrackId;
@@ -44,7 +44,6 @@ export interface Point {
   y: number;
 }
 
-export const SIDE_NAME: Record<Side, string> = { A: 'Mumbai', B: 'Daund' };
 export const oppositeSide = (side: Side): Side => (side === 'A' ? 'B' : 'A');
 /** The junction a train meets first when running in this direction. */
 export const entrySide = (direction: Direction): Side => (direction === 'E' ? 'A' : 'B');

@@ -1,6 +1,8 @@
 import type { Simulation } from '../../src/core/simulation';
-import { linesUsed, TRACKS } from '../../src/core/layout';
-import { needsPlatform, type Direction, type Side, type TrackId } from '../../src/core/types';
+import { linesUsed } from '../../src/core/layout';
+import { MINUTE } from '../../src/core/time';
+import type { Train } from '../../src/core/train';
+import { needsPlatform, type Side, type TrackId } from '../../src/core/types';
 
 /**
  * Plays a shift the way a careful player would: planned track first, then any
@@ -16,33 +18,45 @@ export function playCarefully(sim: Simulation, secondsBetweenLooks = 2): void {
 }
 
 function act(sim: Simulation): void {
+  const { tracks, singleLine } = sim.station;
   for (const side of ['A', 'B'] as const) {
     const leaving = sim.trains
       .filter((t) => t.active && t.track !== null && !t.departure && t.leavesBy === side && (t.canRunThrough || sim.now >= t.readyAt))
       .sort((a, b) => a.dueAt - b.dueAt);
-    const soon = sim.trains.some((t) => t.active && !t.departure && !t.endsHere && t.leavesBy === side && t.track !== null && (t.canRunThrough || t.readyAt - sim.now < 60));
-    if (soon) sim.execute({ kind: 'askLineClear', side });
+    const soon = sim.trains
+      .filter((t) => t.active && !t.departure && !t.endsHere && t.leavesBy === side && t.track !== null && (t.canRunThrough || t.readyAt - sim.now < 60))
+      .sort((a, b) => a.dueAt - b.dueAt)[0];
+    if (soon && sim.lineClear[side].state === 'none' && (!singleLine || goesFirst(sim, soon, side))) sim.execute({ kind: 'askLineClear', side });
     for (const train of leaving) {
-      if (junctionFree(sim, side, train.direction, train.track!)) sim.execute({ kind: 'dispatch', track: train.track!, side });
+      if (train.endsHere && singleLine && !goesFirst(sim, train, side)) continue;
+      if (junctionFree(sim, side, train, train.track!)) sim.execute({ kind: 'dispatch', track: train.track!, side });
     }
 
     const next = sim.nextArrival(side);
     if (!next) continue;
     const planned = next.service.track;
-    const sameSide = TRACKS.filter((t) => linesUsed(next.direction, t.id).length === 1);
-    const choices = [planned, ...sameSide.map((t) => t.id), ...TRACKS.map((t) => t.id)];
-    const track = choices.find((id) => {
-      const platform = TRACKS.find((t) => t.id === id)!.platform !== null;
-      return (needsPlatform(next.service) ? platform : !platform || id === planned) &&
-        !sim.trains.some((t) => t !== next && t.occupiedTrack === id) && junctionFree(sim, side, next.direction, id);
-    });
+    const free = (id: TrackId) => !sim.trains.some((t) => t !== next && t.occupiedTrack === id) && junctionFree(sim, side, next, id);
+    const sameSide = tracks.filter((t) => linesUsed(sim.station, next.direction, t.id).length === 1);
+    const choices = [planned, ...sameSide.map((t) => t.id), ...tracks.map((t) => t.id)].filter(free);
+    const suits = (id: TrackId) => {
+      const platform = tracks[id - 1].platform !== null;
+      return needsPlatform(next.service) ? platform : !platform || id === planned;
+    };
+    const track = choices.find(suits) ?? (singleLine ? choices[0] : undefined);
     if (track) sim.execute({ kind: 'receive', side, track });
   }
 }
 
-function junctionFree(sim: Simulation, side: Side, direction: Direction, track: TrackId): boolean {
-  const wanted = linesUsed(direction, track);
+/** On a single line: is there time to send this train before the next one is due the other way? */
+function goesFirst(sim: Simulation, train: Train, side: Side): boolean {
+  const others = sim.trains.filter((t) => t.state === 'scheduled' && t.entersBy === side).map((t) => t.appearsAt);
+  const next = Math.min(...others);
+  return next > sim.now + 4 * MINUTE || train.dueAt < next;
+}
+
+function junctionFree(sim: Simulation, side: Side, train: Train, track: TrackId): boolean {
+  const wanted = linesUsed(sim.station, train.direction, track);
   return !sim.trains.some((t) => t.active && t.track !== null &&
     [t.arrival, t.departure].some((route) => route && !route.released && route.side === side) &&
-    linesUsed(t.direction, t.track).some((line) => wanted.includes(line)));
+    linesUsed(sim.station, t.direction, t.track).some((line) => wanted.includes(line)));
 }

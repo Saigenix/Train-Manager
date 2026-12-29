@@ -1,34 +1,35 @@
-import { BERTH, routeGeometry, TRACKS, WORLD, type RouteGeometry } from '../core/layout';
+import { BERTH, routeGeometry, WORLD, type RouteGeometry } from '../core/layout';
+import type { Station } from '../core/stations';
 import { s } from './dom';
 
 export const pathData = (geometry: RouteGeometry): string =>
   'M' + geometry.points.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join('L');
 
 /** A plain drawing of the ground. The player sees it only until the painted picture has loaded. */
-export function drawPlainGround(): SVGGElement {
+export function drawPlainGround(station: Station): SVGGElement {
   const scene = s('g', { 'pointer-events': 'none' });
   scene.append(s('rect', { x: -1000, y: -1000, width: 3800, height: 2640, fill: '#7c8a5b' }));
   for (let i = 0; i < 70; i++) {
     const y = i % 2 ? (i * 53) % 62 : 578 + ((i * 31) % 60);
     scene.append(s('circle', { cx: (i * 397) % WORLD.width, cy: y, r: 9 + (i % 9), fill: i % 3 ? '#4e6a3b' : '#5d7a45' }));
   }
-  scene.append(s('path', {
-    d: 'M-1000,245H280C380,245 370,110 470,110H1330C1430,110 1420,245 1520,245H2800V360H1520C1420,360 1430,530 1330,530H470C370,530 380,360 280,360H-1000Z',
-    fill: '#8d8478',
-  }));
-  scene.append(...drawTracks(), drawBuilding());
-
-  scene.append(
-    drawPlatform(84, 46),
-    drawPlatform(230, 62),
-    drawPlatform(324, 52),
-    drawPlatform(510, 46),
-  );
+  scene.append(s('path', { d: yardShape(station), fill: station.singleLine ? '#9a6248' : '#8d8478' }));
+  scene.append(...drawTracks(station), drawBuilding(), ...station.platforms.map(({ y, height }) => drawPlatform(y, height)));
   return scene;
 }
 
-function drawTracks(): SVGElement[] {
-  const paths = TRACKS.flatMap((track) => (['E', 'W'] as const).map((direction) => pathData(routeGeometry(track.id, direction))));
+/** The bare earth around the tracks: narrow outside, wide in the middle. */
+function yardShape({ mainY, tracks, spread }: Station): string {
+  const [top, bottom] = [mainY.down - 35, mainY.up + 35];
+  const [high, low] = [tracks[0].y - 36, tracks[tracks.length - 1].y + 36];
+  const [out, far] = [spread.from - 20, spread.to + 10];
+  const [right, near] = [WORLD.width - out, WORLD.width - far];
+  return `M-1000,${top}H${out}C${out + 100},${top} ${far - 100},${high} ${far},${high}H${near}C${near + 100},${high} ${right - 100},${top} ${right},${top}H2800` +
+    `V${bottom}H${right}C${right - 100},${bottom} ${near + 100},${low} ${near},${low}H${far}C${far - 100},${low} ${out + 100},${bottom} ${out},${bottom}H-1000Z`;
+}
+
+function drawTracks(station: Station): SVGElement[] {
+  const paths = station.tracks.flatMap((track) => (['E', 'W'] as const).map((direction) => pathData(routeGeometry(station, track.id, direction))));
   const layer = (stroke: string, width: number, dash = '', shift = 0) =>
     paths.map((d) => s('path', { d, fill: 'none', stroke, 'stroke-width': width, 'stroke-dasharray': dash, transform: `translate(0,${shift})` }));
   return [
@@ -60,10 +61,10 @@ function drawPlatform(y: number, height: number): SVGElement {
 }
 
 /** Yellow boards with black letters, as on a real station. */
-export function drawSigns(): SVGGElement {
+export function drawSigns(station: Station): SVGGElement {
   const sign = (text: string, x: number, y: number, width: number, height: number, size: number) => s('g', {},
     s('rect', { x: x - width / 2, y: y - height / 2, width, height, rx: 1.5, fill: '#f0c02c', stroke: '#1b1b1b', 'stroke-width': 1.2 }),
     s('text', { x, y: y + size * 0.36, 'text-anchor': 'middle', 'font-size': size, 'font-weight': 700, fill: '#1b1b1b' }, text));
-  const platforms = [107, 251, 271, 350, 533].map((y, i) => sign(`Platform ${i + 1}`, 1018, y, 84, 16, 12));
-  return s('g', { 'pointer-events': 'none' }, sign('PUNE JN.  पुणे जंक्शन', 900, 41, 270, 34, 20), ...platforms);
+  const platforms = station.boards.map((y, i) => sign(`Platform ${i + 1}`, 1018, y, 84, 16, 12));
+  return s('g', { 'pointer-events': 'none' }, sign(station.sign, 900, 41, 270, 34, 20), ...platforms);
 }

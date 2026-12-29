@@ -1,0 +1,6 @@
+number,name,type,from,to,arrive,depart,track
+12051,Jan Shatabdi,express,Mumbai,Goa,11:20,11:25,1
+P-421,Kankavli Passenger,passenger,Goa,Mumbai,11:20,11:25,4
+90422,Pawas Express,express,Mumbai,Goa,11:40,11:45,1
+G-424,Iron Ore Goods,goods,Mumbai,Goa,11:51,12:02,7
+90423,Devgad Express,express,Goa,Mumbai,11:54,11:59,4

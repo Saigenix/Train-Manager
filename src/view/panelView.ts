@@ -1,6 +1,7 @@
 import type { Button } from '../core/panel';
-import { exitSide, pointAt, routeGeometry, TRACKS, trackById } from '../core/layout';
+import { exitSide, pointAt, routeGeometry, trackById } from '../core/layout';
 import type { Simulation } from '../core/simulation';
+import type { Station } from '../core/stations';
 import type { Train } from '../core/train';
 import { entrySide, type Direction, type Side, type TrackId } from '../core/types';
 import { s } from './dom';
@@ -33,11 +34,10 @@ export class PanelView {
   private readonly homes = new Map<Side, SVGCircleElement>();
   private readonly starters = new Map<string, SVGCircleElement>();
 
-  constructor(private readonly onPress: (button: Button) => void, private readonly onCancel: (trainNumber: string) => void) {
+  constructor(private readonly station: Station, private readonly onPress: (button: Button) => void, private readonly onCancel: (trainNumber: string) => void) {
     for (const direction of ['E', 'W'] as const) this.addSignals(direction);
-    this.addButton('A', 250, 212, 24);
-    this.addButton('B', 1550, 394, 24);
-    for (const track of TRACKS) this.addButton(track.id, 900, track.y, 14);
+    for (const side of ['A', 'B'] as const) this.addButton(side, station.junctions[side].x, station.junctions[side].y, 24);
+    for (const track of station.tracks) this.addButton(track.id, 900, track.y, 14);
   }
 
   clear(): void {
@@ -94,10 +94,11 @@ export class PanelView {
       this.buttons.append(lamp);
       return lamp;
     };
-    const home = pointAt(routeGeometry(1, direction), routeGeometry(1, direction).home);
+    const first = routeGeometry(this.station, 1, direction);
+    const home = pointAt(first, first.home);
     this.homes.set(side, light(home.x, home.y + down * 25, 8));
-    for (const track of TRACKS) {
-      const geometry = routeGeometry(track.id, direction);
+    for (const track of this.station.tracks) {
+      const geometry = routeGeometry(this.station, track.id, direction);
       const end = pointAt(geometry, geometry.starter + 14);
       this.starters.set(`${track.id}${direction}`, light(end.x, end.y + down * 14, 4.5));
     }
@@ -109,7 +110,7 @@ export class PanelView {
     for (const train of sim.trains) {
       if (!train.active || train.track === null) continue;
       if (train.arrival && sim.now >= train.arrival.readyAt && train.position < train.geometry.home + 40) {
-        const through = trackById(train.track).platform === null && train.departure;
+        const through = trackById(this.station, train.track).platform === null && train.departure;
         home[entrySide(train.direction)] = through ? SIGNAL.green : SIGNAL.yellow;
       }
       if (train.departure && sim.now >= train.departure.readyAt && train.position < train.geometry.starter + 40) {

@@ -1,14 +1,14 @@
 import { GAME_SECONDS_PER_SECOND, type Game, type Tone } from '../app/game';
 import type { Button } from '../core/panel';
 import type { Simulation } from '../core/simulation';
+import type { Station } from '../core/stations';
 import { comingIn, goingOut, type NextTrain } from '../core/nextTrains';
 import { formatClock, MINUTE } from '../core/time';
-import { isNonStop, SIDE_NAME, type Side } from '../core/types';
+import { isNonStop, type Side } from '../core/types';
 import { byId, h, setText } from './dom';
 import { trackLamp } from './panelView';
 import { plannedTime, trainTable } from './trainText';
 
-const BUTTONS: Button[] = ['A', 1, 2, 3, 4, 5, 6, 7, 8, 'B'];
 const BOARD_AHEAD = 20 * MINUTE;
 /** How many trains the corner lists show. More would cover the tracks. */
 const COMING_SHOWN = 3;
@@ -23,17 +23,26 @@ export class Hud {
   private boardKey = '';
 
   constructor(private readonly game: Game) {
-    for (const button of BUTTONS) {
-      const label = typeof button === 'number' ? `Track ${button}` : `Junction ${button}`;
-      const key = h('button', { 'aria-label': label, class: 'free', click: () => game.press(button) }, String(button));
-      this.keys.set(button, key);
-      byId('keys').append(key);
-    }
     for (const side of ['A', 'B'] as const) byId(`clear-${side}`).addEventListener('click', () => game.askLineClear(side));
   }
 
-  reset(levelName: string): void {
+  /** One key for each junction and track. */
+  private makeKeys(station: Station): void {
+    this.keys.clear();
+    const buttons: Button[] = ['A', ...station.tracks.map((track) => track.id), 'B'];
+    byId('keys').replaceChildren();
+    byId('keys').style.setProperty('--keys', String(buttons.length));
+    for (const button of buttons) {
+      const label = typeof button === 'number' ? `Track ${button}` : `Junction ${button}`;
+      const key = h('button', { 'aria-label': label, class: 'free', click: () => this.game.press(button) }, String(button));
+      this.keys.set(button, key);
+      byId('keys').append(key);
+    }
+  }
+
+  reset(levelName: string, station: Station): void {
     setText(byId('level-name'), levelName);
+    this.makeKeys(station);
     this.boardKey = '';
     this.lastRefresh = 0;
   }
@@ -56,21 +65,24 @@ export class Hud {
     setText(byId('pause'), this.game.paused ? 'Play' : 'Pause');
     for (const side of ['A', 'B'] as const) {
       this.drawLineClear(sim, side);
-      this.drawNext(`in-${side}`, `In from ${SIDE_NAME[side]}`, comingIn(sim, side).slice(0, COMING_SHOWN));
-      this.drawNext(`out-${side}`, `Out to ${SIDE_NAME[side]}`, goingOut(sim, side).slice(0, GOING_SHOWN));
+      this.drawNext(`in-${side}`, `In from ${sim.station.sides[side]}`, comingIn(sim, side).slice(0, COMING_SHOWN));
+      this.drawNext(`out-${side}`, `Out to ${sim.station.sides[side]}`, goingOut(sim, side).slice(0, GOING_SHOWN));
     }
     this.drawBoard(sim);
   }
 
   private drawLineClear(sim: Simulation, side: Side): void {
     const button = byId(`clear-${side}`);
-    const { kind, wait } = sim.lineClear[side].status(sim.now);
+    const status = sim.lineClear[side].status(sim.now);
+    const { wait } = status;
+    const coming = status.kind !== 'granted' && sim.comingOnSingleLine(side) !== undefined;
+    const kind = coming ? 'coming' : status.kind;
     const countdown = `${Math.ceil(wait / (GAME_SECONDS_PER_SECOND * this.game.speed))}s`;
     const text = {
-      none: 'Ask Line Clear', asked: 'Asking…', busy: `Line busy ${countdown}`, refused: `Not clear ${countdown}`, granted: 'Line is clear',
+      none: 'Ask Line Clear', asked: 'Asking…', busy: `Line busy ${countdown}`, refused: `Not clear ${countdown}`, granted: 'Line is clear', coming: 'Train coming',
     }[kind];
     if (button.dataset.state !== kind) button.dataset.state = kind;
-    setText(button, `${text} (${SIDE_NAME[side]})`);
+    setText(button, `${text} (${sim.station.sides[side]})`);
   }
 
   /** A corner list. Rebuilt only when something in it changed. */
@@ -85,6 +97,7 @@ export class Hud {
         h('time', {}, formatClock(at)),
         h('b', {}, train.service.name),
         ...(isNonStop(train.service) ? [h('i', { role: 'img', 'aria-label': 'non-stop' }, '»')] : []),
+        ...(state === 'held' ? [h('i', {}, 'held')] : []),
         ...(toYard ? [h('i', {}, 'yard')] : []),
         h('span', { 'aria-label': `track ${train.track ?? train.service.track}` }, String(train.track ?? train.service.track)));
     });

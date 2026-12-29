@@ -1,11 +1,12 @@
 import { findCollision } from './collision';
 import type { Difficulty } from './difficulty';
-import { linesUsed, TRACKS, trackById } from './layout';
+import { linesUsed, trackById } from './layout';
 import { LineClear } from './lineClear';
+import { PUNE, type Station } from './stations';
 import { formatClock, MINUTE } from './time';
 import { Train, TRAIN_SPECS } from './train';
 import {
-  needsPlatform, SIDE_NAME,
+  needsPlatform,
   type Command, type CommandResult, type Outcome, type Service, type Side, type TrackId,
 } from './types';
 
@@ -37,10 +38,10 @@ export class Simulation {
   readonly endsAt: number;
   private readonly listeners: ((event: SimulationEvent) => void)[] = [];
 
-  constructor(services: Service[], private readonly difficulty: Difficulty, private readonly random: () => number) {
+  constructor(services: Service[], private readonly difficulty: Difficulty, private readonly random: () => number, readonly station: Station = PUNE) {
     this.trains = services.map((service) => {
-      const late = service.from !== 'PUNE' && random() < difficulty.lateChance;
-      return new Train(service, late ? (1 + Math.floor(random() * difficulty.lateMaxMinutes)) * MINUTE : 0);
+      const late = service.from !== station.home && random() < difficulty.lateChance;
+      return new Train(service, late ? (1 + Math.floor(random() * difficulty.lateMaxMinutes)) * MINUTE : 0, station);
     });
     const block = () => new LineClear(difficulty, random);
     this.lineClear = { A: block(), B: block() };
@@ -85,7 +86,7 @@ export class Simulation {
     const train = this.nextArrival(side);
     if (!train) return refuse(`No train is waiting at ${side}.`);
     const { name } = train.service;
-    if (needsPlatform(train.service) && trackById(track).platform === null) {
+    if (needsPlatform(train.service) && trackById(this.station, track).platform === null && !this.mayStopAnywhere()) {
       return refuse(`${name} must stop, and track ${track} has no platform.`);
     }
     const danger = this.trains.some((other) => other !== train && other.occupiedTrack === track)
@@ -108,16 +109,26 @@ export class Simulation {
     }
     const toYard = train.endsHere;
     if (!toYard && this.lineClear[side].state !== 'granted') {
-      return refuse(`Ask the ${SIDE_NAME[side]} side for Line Clear first.`);
+      return refuse(`Ask the ${this.station.sides[side]} side for Line Clear first.`);
     }
+    const coming = toYard && this.comingOnSingleLine(side);
+    if (coming) return refuse(`${coming.service.name} is on the line at ${side}. Bring it in first.`);
     const danger = this.junctionDanger(train, side, track);
     if (!toYard) this.lineClear[side].use();
     train.departure = { side, readyAt: this.now + POINTS_MOVE_SECONDS, released: false };
-    return accept(`${name}: route set from track ${track} to ${toYard ? 'the yard' : SIDE_NAME[side]}.`, danger);
+    return accept(`${name}: route set from track ${track} to ${toYard ? 'the yard' : this.station.sides[side]}.`, danger);
   }
 
   private askLineClear(side: Side): CommandResult {
-    if (this.lineClear[side].ask(this.now)) return accept(`Line Clear asked from the ${SIDE_NAME[side]} side.`);
+    if (this.station.singleLine) {
+      if (this.lineClear[side].state === 'granted') {
+        this.lineClear[side].use();
+        return accept(`Line Clear given back to the ${this.station.sides[side]} side.`);
+      }
+      const coming = this.comingOnSingleLine(side);
+      if (coming) return refuse(`${coming.service.name} is on the line from ${this.station.sides[side]}. Bring it in first.`);
+    }
+    if (this.lineClear[side].ask(this.now)) return accept(`Line Clear asked from the ${this.station.sides[side]} side.`);
     return refuse(this.lineClear[side].state === 'granted' ? 'You already have Line Clear.' : 'Already asked. Wait for the line to clear.');
   }
 
@@ -141,31 +152,53 @@ export class Simulation {
   }
 
   private junctionDanger(train: Train, side: Side, track: TrackId): string | null {
-    const wanted = linesUsed(train.direction, track);
+    const wanted = linesUsed(this.station, train.direction, track);
     const busy = this.trains.some((other) => {
       if (other === train || !other.active || other.track === null) return false;
       const uses = [other.arrival, other.departure].some((route) => route && !route.released && route.side === side);
-      return uses && linesUsed(other.direction, other.track).some((line) => wanted.includes(line));
+      return uses && linesUsed(this.station, other.direction, other.track).some((line) => wanted.includes(line));
     });
     return busy ? `Junction ${side} is in use` : null;
+  }
+
+  /** On a single line: the train that has the line on this side, on its way in. */
+  comingOnSingleLine(side: Side): Train | undefined {
+    if (!this.station.singleLine) return undefined;
+    return this.trains.find((t) => t.inbound && t.entersBy === side && !t.arrival?.released);
+  }
+
+  /**
+   * On a single line, a train that cannot come in also keeps others from going out.
+   * With every platform full that would lock the station up, so passengers may then
+   * get down on any track.
+   */
+  private mayStopAnywhere(): boolean {
+    return this.station.singleLine &&
+      this.station.tracks.every((track) => track.platform === null || this.trains.some((t) => t.occupiedTrack === track.id));
   }
 
   // Each step
 
   private updateLineClear(seconds: number): void {
     for (const side of ['A', 'B'] as const) {
-      const change = this.lineClear[side].update(this.now);
-      if (change === 'granted') this.say(`Line Clear received from the ${SIDE_NAME[side]} side.`);
+      const change = this.lineClear[side].update(this.now, this.comingOnSingleLine(side) !== undefined);
+      if (change === 'granted') this.say(`Line Clear received from the ${this.station.sides[side]} side.`);
       if (change === 'refused') {
         const reason = REFUSAL_REASONS[Math.floor(this.random() * REFUSAL_REASONS.length)];
-        this.say(`Line NOT clear on the ${SIDE_NAME[side]} side: ${reason}. Wait, it will clear.`);
+        this.say(`Line NOT clear on the ${this.station.sides[side]} side: ${reason}. Wait, it will clear.`);
       }
-      if (this.lineClear[side].state === 'refused') this.excuseHeldTrains(side, seconds);
-      if (change === 'lapsed') this.say(`Line Clear from the ${SIDE_NAME[side]} side has lapsed. Ask again.`);
+      if (this.lineClear[side].state === 'refused' || this.stillRunningIn(side)) this.excuseHeldTrains(side, seconds);
+      if (change === 'lapsed') this.say(`Line Clear from the ${this.station.sides[side]} side has lapsed. Ask again.`);
     }
   }
 
-  /** Trains that could leave now, but for the refusal, are not charged for the wait. */
+  /** A train at the signal waits for the player; one that is moving is nobody's fault. */
+  private stillRunningIn(side: Side): boolean {
+    const coming = this.comingOnSingleLine(side);
+    return coming !== undefined && coming.state !== 'waiting';
+  }
+
+  /** Trains that could leave now, but for the line, are not charged for the wait. */
   private excuseHeldTrains(side: Side, seconds: number): void {
     for (const train of this.trains) {
       if (!train.active || train.finished || train.departure || train.endsHere || train.leavesBy !== side) continue;
@@ -176,7 +209,7 @@ export class Simulation {
   private updateTrain(train: Train, seconds: number): void {
     if (train.state === 'gone') return;
     if (train.state === 'scheduled') {
-      if (this.now >= train.appearsAt) {
+      if (this.now >= train.appearsAt && this.lineOpenFor(train, seconds)) {
         const tails = this.trains.filter((t) => t.inbound && t.entersBy === train.entersBy).map((t) => t.tail);
         train.appear(Math.min(...tails) - QUEUE_GAP);
       }
@@ -217,6 +250,20 @@ export class Simulation {
     if (train.state === 'standing' && train.arrival) train.arrival.released = true;
     if (train.departure && !train.departure.released && train.tail > exitClear) train.departure.released = true;
     if (train.tail > gone) train.state = 'gone';
+  }
+
+  /** On a single line, the next station sends a train only when nothing else has the line. */
+  private lineOpenFor(train: Train, seconds: number): boolean {
+    if (!this.station.singleLine) return true;
+    const side = train.entersBy;
+    if (this.comingOnSingleLine(side)) {
+      if (this.stillRunningIn(side)) train.excused += seconds;
+      return false;
+    }
+    const open = !this.lineClear[side].taken(this.now) && !this.trains.some((t) => t.active && t.departure?.side === side);
+    if (!open && !train.held) this.say(`${train.service.name} is held at the next station: you have the line at ${side}.`);
+    train.held = !open;
+    return open;
   }
 
   /** Drivers outside the station see the train ahead and keep behind it. */
@@ -264,7 +311,7 @@ export class Simulation {
   }
 
   private placeFirstTrains(): void {
-    const free = new Set(TRACKS.filter((track) => track.platform !== null).map((track) => track.id));
+    const free = new Set(this.station.tracks.filter((track) => track.platform !== null).map((track) => track.id));
     for (const train of this.trains) {
       if (!train.startsHere || train.appearsAt > this.now) continue;
       const track = free.has(train.service.track) || train.service.type === 'goods' ? train.service.track : [...free][0];
