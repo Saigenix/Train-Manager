@@ -7,9 +7,10 @@ interface Saved {
   best: Record<string, number>;
   ownLevels: Level[];
   seenHelp: boolean;
+  sound: boolean;
 }
 
-const empty = (): Saved => ({ best: {}, ownLevels: [], seenHelp: false });
+const empty = (): Saved => ({ best: {}, ownLevels: [], seenHelp: false, sound: true });
 
 function load(): Saved {
   try {
@@ -47,6 +48,13 @@ export const storage = {
   removeLevel(id: string): void {
     saved.ownLevels = saved.ownLevels.filter((level) => level.id !== id);
     delete saved.best[id];
+    save();
+  },
+  get sound(): boolean {
+    return saved.sound;
+  },
+  setSound(on: boolean): void {
+    saved.sound = on;
     save();
   },
   get seenHelp(): boolean {

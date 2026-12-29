@@ -28,7 +28,8 @@ const HELP: Page[] = [
     'Press the junction where the train is, then a track. A is the Mumbai side, B the Daund side.',
     'Trains that stop need a platform: tracks 1, 3, 4, 5 or 8. The corner card shows the planned track.'] },
   { title: 'Send a train out', keys: ['Ask Line Clear', '1', 'B'], text: [
-    'First ask the next station for Line Clear. When it is green, press the track, then the junction the train leaves by.',
+    'First ask the next station for Line Clear. When it is green, press the track, then the junction the train leaves by. Each Line Clear is for one train.',
+    'Line busy means your last train is still ahead. Not clear means the next station needs time; that wait costs no points. Both turn green after the countdown.',
     'A green track button means its train is ready to leave. Trains that end here go to the yard by B, with no Line Clear.'] },
   { title: 'Pass a train through', keys: ['A', '6', 'B'], text: [
     'Non-stop trains use a middle track: 2, 6 or 7. Get Line Clear, then press all three buttons without a long pause.',
@@ -36,7 +37,8 @@ const HELP: Page[] = [
   { title: 'Trains can crash', keys: [], text: [
     'A red track button means the track is taken. If a message says DANGER, two trains may meet. If they touch, you lose.',
     'Tap the white route line to cancel it while the train can still stop.',
-    'Best practice: tracks 1 to 4 for Daund trains, 5 to 8 for Mumbai trains. Then two trains can use a junction together.'] },
+    'Best practice: tracks 1 to 4 for Daund trains, 5 to 8 for Mumbai trains. Then two trains can use a junction together.',
+    'Sounds are real recordings from Indian stations, by arundasstp (CC BY 4.0), egovind and TRP on freesound.org.'] },
 ];
 
 /** All pop-ups. The game stands still while one is open. */

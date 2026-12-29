@@ -15,9 +15,13 @@ export const UNFINISHED_PENALTY = 50;
 export const ON_TIME_MINUTES = 5;
 const POINTS_MOVE_SECONDS = 10;
 const QUEUE_GAP = 60;
+const REFUSAL_REASONS = ['a goods train is in the way', 'workers are on the track', 'there are cattle on the track', 'a signal has failed there'];
 const OVERTIME = 30 * MINUTE;
 
-export type SimulationEvent = { kind: 'message'; text: string } | { kind: 'ended'; outcome: Outcome };
+export type SimulationEvent =
+  | { kind: 'message'; text: string }
+  | { kind: 'train'; what: 'waiting' | 'departed' }
+  | { kind: 'ended'; outcome: Outcome };
 
 /**
  * The whole game without a screen. The view sends commands and reads the public
@@ -33,12 +37,12 @@ export class Simulation {
   readonly endsAt: number;
   private readonly listeners: ((event: SimulationEvent) => void)[] = [];
 
-  constructor(services: Service[], private readonly difficulty: Difficulty, random: () => number) {
+  constructor(services: Service[], private readonly difficulty: Difficulty, private readonly random: () => number) {
     this.trains = services.map((service) => {
       const late = service.from !== 'PUNE' && random() < difficulty.lateChance;
       return new Train(service, late ? (1 + Math.floor(random() * difficulty.lateMaxMinutes)) * MINUTE : 0);
     });
-    const block = () => new LineClear(difficulty.lineClearSeconds, difficulty.lineClearLastsSeconds);
+    const block = () => new LineClear(difficulty, random);
     this.lineClear = { A: block(), B: block() };
     this.now = Math.max(0, Math.min(...services.map((s) => (s.arrive === null ? s.depart! - 10 * MINUTE : s.arrive - 4 * MINUTE))));
     this.endsAt = Math.max(...services.map((s) => s.depart ?? s.arrive!)) + OVERTIME;
@@ -62,7 +66,7 @@ export class Simulation {
   step(seconds: number): void {
     if (this.outcome) return;
     this.now += seconds;
-    this.updateLineClear();
+    this.updateLineClear(seconds);
     for (const train of this.trains) this.updateTrain(train, seconds);
     this.chargeDelays();
     this.checkEnd();
@@ -114,7 +118,7 @@ export class Simulation {
 
   private askLineClear(side: Side): CommandResult {
     if (this.lineClear[side].ask(this.now)) return accept(`Line Clear asked from the ${SIDE_NAME[side]} side.`);
-    return refuse(this.lineClear[side].state === 'asked' ? 'Already asked. Wait for the answer.' : 'You already have Line Clear.');
+    return refuse(this.lineClear[side].state === 'granted' ? 'You already have Line Clear.' : 'Already asked. Wait for the line to clear.');
   }
 
   /** Takes back a route while the train can still stop at the signal. */
@@ -148,11 +152,24 @@ export class Simulation {
 
   // Each step
 
-  private updateLineClear(): void {
+  private updateLineClear(seconds: number): void {
     for (const side of ['A', 'B'] as const) {
       const change = this.lineClear[side].update(this.now);
       if (change === 'granted') this.say(`Line Clear received from the ${SIDE_NAME[side]} side.`);
+      if (change === 'refused') {
+        const reason = REFUSAL_REASONS[Math.floor(this.random() * REFUSAL_REASONS.length)];
+        this.say(`Line NOT clear on the ${SIDE_NAME[side]} side: ${reason}. Wait, it will clear.`);
+      }
+      if (this.lineClear[side].state === 'refused') this.excuseHeldTrains(side, seconds);
       if (change === 'lapsed') this.say(`Line Clear from the ${SIDE_NAME[side]} side has lapsed. Ask again.`);
+    }
+  }
+
+  /** Trains that could leave now, but for the refusal, are not charged for the wait. */
+  private excuseHeldTrains(side: Side, seconds: number): void {
+    for (const train of this.trains) {
+      if (!train.active || train.finished || train.departure || train.endsHere || train.leavesBy !== side) continue;
+      if (train.canRunThrough || this.now >= train.readyAt) train.excused += seconds;
     }
   }
 
@@ -177,7 +194,10 @@ export class Simulation {
 
     if (outsideHome(train) && !train.arrival) {
       const stopped = train.speed === 0;
-      if (stopped && train.state === 'approaching') this.say(`${train.service.name} is waiting at ${train.entersBy}.`);
+      if (stopped && train.state === 'approaching') {
+        this.say(`${train.service.name} is waiting at ${train.entersBy}.`);
+        this.emit({ kind: 'train', what: 'waiting' });
+      }
       train.state = stopped ? 'waiting' : 'approaching';
     } else if (entering && (train.state === 'approaching' || train.state === 'waiting')) {
       train.state = 'arriving';
@@ -189,6 +209,7 @@ export class Simulation {
     }
     if (leaving && train.state !== 'leaving' && train.position > (train.state === 'standing' ? 0 : starter)) {
       train.state = 'leaving';
+      this.emit({ kind: 'train', what: 'departed' });
       train.finished = true;
       if (!train.endsHere) this.lineClear[train.departure!.side].trainEntered(this.now);
     }
@@ -220,7 +241,7 @@ export class Simulation {
   private chargeDelays(): void {
     for (const train of this.trains) {
       if (train.finished) continue;
-      const minutes = Math.max(0, Math.floor((this.now - train.dueAt) / MINUTE));
+      const minutes = Math.max(train.minutesLate, Math.floor((this.now - train.dueAt) / MINUTE));
       this.lose((minutes - train.minutesLate) * TRAIN_SPECS[train.service.type].pointsPerMinute * this.difficulty.penalty);
       train.minutesLate = minutes;
     }
@@ -259,11 +280,15 @@ export class Simulation {
 
   private end(outcome: Outcome): void {
     this.outcome = outcome;
-    for (const listener of this.listeners) listener({ kind: 'ended', outcome });
+    this.emit({ kind: 'ended', outcome });
   }
 
   private say(text: string): void {
-    for (const listener of this.listeners) listener({ kind: 'message', text });
+    this.emit({ kind: 'message', text });
+  }
+
+  private emit(event: SimulationEvent): void {
+    for (const listener of this.listeners) listener(event);
   }
 }
 

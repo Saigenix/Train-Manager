@@ -7,7 +7,7 @@ import type { Command, Outcome, Side } from '../core/types';
 import type { Level } from './levels';
 
 const STEP = 0.25;
-const GAME_SECONDS_PER_SECOND = 10;
+export const GAME_SECONDS_PER_SECOND = 10;
 export const SPEEDS = [1, 2, 4] as const;
 
 export type Tone = 'info' | 'refused' | 'danger';
@@ -15,6 +15,8 @@ export type Tone = 'info' | 'refused' | 'danger';
 export interface GameEvents {
   started(sim: Simulation, level: Level): void;
   message(text: string, tone: Tone): void;
+  /** Something the player should hear. */
+  train(what: 'waiting' | 'departed'): void;
   ended(outcome: Outcome): void;
   /** Draw now. `blend` (0 to 1) is how far we are between the last two steps. */
   draw(sim: Simulation, blend: number): void;
@@ -39,16 +41,13 @@ export class Game {
     this.sim = new Simulation(parseTimetable(level.csv), DIFFICULTIES[level.difficulty], createRandom(Date.now()));
     this.sim.on((event) => {
       if (event.kind === 'message') this.events.message(event.text, 'info');
+      else if (event.kind === 'train') this.events.train(event.what);
       else this.events.ended(event.outcome);
     });
     this.panel.clear();
     this.paused = false;
     this.unspent = 0;
     this.events.started(this.sim, level);
-  }
-
-  restart(): void {
-    if (this.level) this.start(this.level);
   }
 
   press(button: Button): void {

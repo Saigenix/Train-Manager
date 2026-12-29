@@ -9,9 +9,10 @@ These win over anything below that disagrees.
 - **Crashes.** Track-occupied and junction-in-use no longer refuse a route. The game warns, sets the route, and if two trains touch, the shift is lost. The player can restart or choose another level.
 - **Levels.** `levels/levels.json` lists the levels in order; each points to a timetable in `levels/timetables/`. The first is basic and each is harder. Difficulty (late trains, Line Clear speed, points lost) is set per level.
 - **Players' own timetables.** A CSV can be loaded from the level screen; it is checked, and problems are listed. `levels/HOW_TO_ADD_TIMETABLES.md` explains both ways.
-- **Challenge.** Trains can arrive late (not charged to the player), Line Clear can lapse, points drain while a train is overdue, and reaching 0 ends the shift.
+- **Challenge.** Trains can arrive late (not charged to the player), Line Clear can lapse or first be refused (it then clears after a countdown, and that wait is not charged), points drain while a train is overdue, and reaching 0 ends the shift.
+- **Sounds:** real recordings from Indian stations, with a button to turn them off. See `src/sounds/CREDITS.md`.
 - **How to play** pop-up before the first game and from a button. **Timetable** pop-up with every train. Both pause the game.
-- **Phones:** landscape, in the browser, with large buttons along the bottom. Portrait asks the player to turn the phone.
+- **Phones:** landscape, in the browser, with large buttons along the bottom. The game is always landscape: on an upright phone it is drawn sideways.
 - **Architecture** as described in `SOUL.md`; a few meaningful tests, not full coverage.
 
 ## Intent
@@ -29,7 +30,7 @@ A browser game about being the station master of one busy Indian station, inspir
 
 ## Not in the first version
 
-Other stations, a station editor, 3D, driving trains, sound, accounts, saved games, monsoon and signal failures, VIP trains, splitting or joining trains, and a separate Miraj line (Miraj trains use the Daund side).
+Other stations, a station editor, 3D, driving trains, accounts, saved games, monsoon and signal failures, VIP trains, splitting or joining trains, and a separate Miraj line (Miraj trains use the Daund side).
 
 ## What would make it a failure
 

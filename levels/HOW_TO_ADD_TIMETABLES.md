@@ -71,6 +71,7 @@ If something is wrong, the game lists each line and its problem. Your timetable 
 | Trains that come late | none | about 1 in 4, up to 4 minutes | almost half, up to 7 minutes |
 | Line Clear answer | 15 seconds | 30 seconds | 40 seconds |
 | Line Clear lapses after | never | 6 minutes | 4 minutes |
+| Next station first says "not clear" | never | about 1 in 5 | about 1 in 3 |
 | Points lost for delay | normal | 3 times | 4 times |
 
 Times are game time. One real second is ten game seconds.

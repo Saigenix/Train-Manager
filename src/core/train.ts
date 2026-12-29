@@ -57,6 +57,8 @@ export class Train {
   /** The part the timetable asks for is done. */
   finished = false;
   minutesLate = 0;
+  /** Seconds spent held back by the next station, which cost the player nothing. */
+  excused = 0;
   readonly length: number;
   readonly appearsAt: number;
 
@@ -102,6 +104,9 @@ export class Train {
   }
   /** Delay is counted from here. Late running that the player did not cause is allowed for. */
   get dueAt(): number {
+    return this.plannedDueAt + this.excused;
+  }
+  private get plannedDueAt(): number {
     const { arrive, depart } = this.service;
     if (arrive === null) return depart!;
     if (depart === null) return arrive + this.lateBy + MINUTE;
