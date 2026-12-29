@@ -1,6 +1,18 @@
 # Pune Station Master: game design
 
-Status: waiting for approval. Items marked **(call)** are the author's choices, not yet confirmed by the owner.
+Status: approved by the owner, with the changes in the next section. Items marked **(call)** are the author's choices.
+
+## Changes the owner asked for after approving
+
+These win over anything below that disagrees.
+
+- **Crashes.** Track-occupied and junction-in-use no longer refuse a route. The game warns, sets the route, and if two trains touch, the shift is lost. The player can restart or choose another level.
+- **Levels.** `levels/levels.json` lists the levels in order; each points to a timetable in `levels/timetables/`. The first is basic and each is harder. Difficulty (late trains, Line Clear speed, points lost) is set per level.
+- **Players' own timetables.** A CSV can be loaded from the level screen; it is checked, and problems are listed. `levels/HOW_TO_ADD_TIMETABLES.md` explains both ways.
+- **Challenge.** Trains can arrive late (not charged to the player), Line Clear can lapse, points drain while a train is overdue, and reaching 0 ends the shift.
+- **How to play** pop-up before the first game and from a button. **Timetable** pop-up with every train. Both pause the game.
+- **Phones:** landscape, in the browser, with large buttons along the bottom. Portrait asks the player to turn the phone.
+- **Architecture** as described in `SOUL.md`; a few meaningful tests, not full coverage.
 
 ## Intent
 
@@ -13,7 +25,7 @@ A browser game about being the station master of one busy Indian station, inspir
 - One timetable file is the source of truth for all trains.
 - Three-button control: junction, track, junction.
 - A top-down station picture with the controls laid over it.
-- One complete, scored shift, 17:00 to 20:30.
+- Scored levels that get harder.
 
 ## Not in the first version
 
@@ -54,7 +66,7 @@ P1–P2 have three tracks between them and P4–P5 have four, as the owner asked
 
 ## Timetable file
 
-`timetable/pune-evening.csv` **(call: CSV, so it opens in Excel)**
+`levels/timetables/*.csv` **(call: CSV, so it opens in Excel)**
 
 ```
 number,name,type,from,to,arrive,depart,track
@@ -72,7 +84,7 @@ G-501,Oil Goods,goods,Daund,Mumbai,19:30,19:50,7
 - The file says what should happen; the player's routes decide what does. The game never changes the file.
 - A bad file stops the game with a message naming the line and the problem. Checks: columns, type, places, times, order of times, duplicate numbers, track 1–8, and a platform track for express and passenger trains that stop.
 
-Published times to use: Jhelum 11077 departs 17:20, Azad Hind 12129 departs 18:35, Vande Bharat 22225 19:10–19:15, Deccan Queen 12123 arrives 20:25. They come from third-party timetable sites and may be out of date. Locals, goods and non-stop trains fill the rest and are fictional; fictional expresses use 9xxxx numbers. Target 20–25 trains in the shift. **(call)**
+Published times to use in the evening levels: Jhelum 11077 departs 17:20, Azad Hind 12129 departs 18:35, Vande Bharat 22225 19:10–19:15, Deccan Queen 12123 arrives 20:25. They come from third-party timetable sites and may be out of date. Locals, goods and non-stop trains fill the rest and are fictional; fictional expresses use 9xxxx numbers.
 
 ## Controls
 
@@ -88,9 +100,9 @@ Published times to use: Jhelum 11077 departs 17:20, Azad Hind 12129 departs 18:3
 - **Line Clear:** one button per side asks the next station. The answer takes about 15 game seconds. One grant covers one departure, and cannot be asked for again until the previous train has cleared that block, 3 game minutes after leaving. **(call)**
 - **Cancel:** clicking a lit route cancels it if its train has not started on it. **(call)**
 
-**Checks, each with its own message:** no train waiting; track occupied; junction in use; no platform for a stopping express or passenger; train not ready; before its departure time; wrong side; no Line Clear.
+**Refused, each with its own message:** no train waiting; no platform for a stopping express or passenger; train not ready; before its departure time; wrong side; no Line Clear.
 
-Goods may use any empty track. Conflicting routes are always refused, so trains never collide.
+**Warned but allowed:** track occupied; junction in use. Goods may use any track, may run through without stopping, and may leave early.
 
 **What the player sees:** the route flashes while points move (about 1 second), then stays white when locked, and shows red under the train. Each part is released once the train's last coach has cleared it. Signals show green or double yellow for a route to a middle track, yellow for a platform track, red otherwise. **(call: simplified from real aspects)**
 
@@ -109,13 +121,13 @@ Goods may use any empty track. Conflicting routes are always refused, so trains 
 
 ## Screen
 
-Top-down picture: grass, ballast, sleepers and rails, platform roofs, passengers, the station building, and coaches that bend through curves. Over it: buttons A and B, track buttons 1–8, signals. Around it: clock with pause, 1x, 2x and 4x speed; messages; Line Clear; and a train board with planned time, expected delay, track and status. Clicking a train highlights it on the board. Minimum width 1000 px; smaller screens scroll sideways. Every button also works from the keyboard.
+Top-down picture: grass, ballast, sleepers and rails, platform roofs, passengers, the station building, and coaches that bend through curves. Over it: buttons A and B, track buttons 1–8, signals. Around it: clock with pause, 1x, 2x and 4x speed; messages; Line Clear; and a train board with planned time, expected delay, track and status. Clicking a train highlights it on the board. Every button also works from the keyboard.
 
-At 1x, one real second is six game seconds, so the shift lasts about 35 minutes, or under 10 at 4x. **(call)**
+At 1x, one real second is ten game seconds. **(call)**
 
 ## Scoring
 
-Start at 1000. Lose points for each full minute late, counted when a train leaves (or arrives, if it ends here). The end screen shows the score, percentage on time (under 5 minutes late), and the worst delays. The shift ends when every train has finished, or at 21:00, when each unfinished train costs 50. **(call)**
+Start at 1000. Lose points for each full minute late, counted when a train leaves (or arrives, if it ends here). The end screen shows the score, percentage on time (under 5 minutes late), and the worst delays. The shift ends when every train has finished, or 30 minutes after the last planned time, when each unfinished train costs 50. **(call)**
 
 ## How it is built (calls)
 
@@ -125,7 +137,7 @@ Start at 1000. Lose points for each full minute late, counted when a train leave
   2. **Simulation**: clock, trains, routes, Line Clear, score. No drawing; the same presses always give the same result.
   3. **Station layout**: tracks, platforms, junctions and curves as data, so another station can be added later.
   4. **View**: draws the simulation and passes on presses.
-- Tests cover every refusal, junction conflicts, route release, bad timetable files, scoring, and one full shift played by a script. A browser test covers A, 6, B.
+- Tests cover the timetable checks, the button order, routes, crashes, scoring, and every level played to the end by a script.
 
 ## Left to the builder
 
