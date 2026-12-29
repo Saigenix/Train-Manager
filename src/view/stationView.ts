@@ -1,38 +1,49 @@
+import type { Look } from '../app/levels';
 import { WORLD } from '../core/layout';
 import type { Button } from '../core/panel';
 import type { Simulation } from '../core/simulation';
 import { MINUTE } from '../core/time';
 import type { Point } from '../core/types';
+import { coachPaint } from './coach';
 import { s } from './dom';
 import { PanelView } from './panelView';
-import { drawScenery } from './scenery';
+import { Ground } from './ground';
+import { drawSigns } from './scenery';
 import { TrainsView } from './trainsView';
 
 /** The top-down picture. It only reads the simulation. */
 export class StationView {
   private readonly trains = new TrainsView();
   private readonly panel: PanelView;
+  private readonly ground: Ground;
   private readonly dusk = s('rect', { x: -1000, y: -1000, width: 3800, height: 2640, fill: '#141b3d', opacity: 0, 'pointer-events': 'none' });
   private readonly effects = s('g', { 'pointer-events': 'none' });
 
-  constructor(private readonly svg: SVGSVGElement, onPress: (button: Button) => void, onCancel: (trainNumber: string) => void) {
+  constructor(private readonly stage: HTMLElement, svg: SVGSVGElement, ground: SVGSVGElement, onPress: (button: Button) => void, onCancel: (trainNumber: string) => void) {
     this.panel = new PanelView(onPress, onCancel);
+    this.ground = new Ground(ground);
     svg.setAttribute('viewBox', `0 0 ${WORLD.width} ${WORLD.height}`);
-    svg.append(drawScenery(), this.dusk, this.panel.routes, this.trains.layer, this.panel.buttons, this.effects);
+    svg.append(coachPaint, this.dusk, drawSigns(), this.panel.routes, this.trains.layer, this.panel.buttons, this.effects);
+  }
+
+  show(look: Look): void {
+    this.stage.dataset.look = look;
+    this.ground.show(look);
   }
 
   reset(): void {
     this.trains.clear();
     this.panel.clear();
     this.effects.replaceChildren();
-    this.svg.classList.remove('shake');
+    this.stage.classList.remove('crashed');
   }
 
   draw(sim: Simulation, blend: number, armed: Button | null): void {
     this.trains.draw(sim, blend);
     this.panel.draw(sim, armed);
     const hour = sim.now / (60 * MINUTE);
-    this.dusk.setAttribute('opacity', (0.34 * darkness(hour)).toFixed(2));
+    // The evening picture is dark already.
+    this.dusk.setAttribute('opacity', this.stage.dataset.look === 'evening' ? '0' : (0.34 * darkness(hour)).toFixed(2));
   }
 
   showCrash({ x, y }: Point): void {
@@ -45,7 +56,7 @@ export class StationView {
       return s('polygon', { points: points.join(' '), fill, stroke: '#1b1b1b', 'stroke-width': 2 });
     };
     this.effects.append(star(70, 38, '#e2362b'), star(44, 24, '#ffc21a'));
-    this.svg.classList.add('shake');
+    this.stage.classList.add('crashed');
   }
 }
 

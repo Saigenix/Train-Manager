@@ -8,9 +8,11 @@
 </head>
 <body>
 <header id="bar">
-  <strong id="level-name">Pune Station Master</strong>
-  <span><span class="wide">Points </span><b id="score">1000</b></span>
-  <b id="clock">--:--</b>
+  <div id="status">
+    <strong id="level-name">Pune Station Master</strong>
+    <span><span class="wide">Points </span><b id="score">1000</b></span>
+    <b id="clock">--:--</b>
+  </div>
   <nav>
     <button id="pause">Pause</button>
     <button id="speed" aria-label="Game speed">1x</button>
@@ -21,6 +23,7 @@
   </nav>
 </header>
 <main id="stage">
+  <svg id="ground" aria-hidden="true"></svg>
   <svg id="station" role="group" aria-label="Pune station from above"></svg>
   <section id="card-A" class="card left"><small>At A, from Mumbai</small><b id="next-A">No train</b><span id="plan-A"></span></section>
   <section id="card-B" class="card right"><small>At B, from Daund</small><b id="next-B">No train</b><span id="plan-B"></span></section>

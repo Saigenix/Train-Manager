@@ -1,6 +1,6 @@
 import './style.css';
 import { Game } from './app/game';
-import type { Level } from './app/levels';
+import { LEVELS, lookOf, type Level } from './app/levels';
 import { storage } from './app/storage';
 import type { TrackId } from './core/types';
 import { Dialogs } from './view/dialogs';
@@ -17,6 +17,7 @@ const END_PAUSE_MS = 600;
 const game: Game = new Game({
   started(_sim, level) {
     station.reset();
+    station.show(lookOf(level));
     hud.reset(level.name);
     hud.say(`${level.name}: watch the corner cards for trains.`, 'info');
   },
@@ -46,7 +47,7 @@ const game: Game = new Game({
 
 const sounds = new Sounds(storage.sound);
 const hud = new Hud(game);
-const station = new StationView(byId<SVGSVGElement>('station'), (button) => game.press(button), (number) => game.cancelRoute(number));
+const station = new StationView(byId('stage'), byId<SVGSVGElement>('station'), byId<SVGSVGElement>('ground'), (button) => game.press(button), (number) => game.cancelRoute(number));
 const dialogs = new Dialogs({ play, restart: () => { if (game.level) play(game.level); }, hasGame: () => game.sim !== null });
 
 function play(level: Level): void {
@@ -94,6 +95,7 @@ document.addEventListener('visibilitychange', () => {
   else sounds.wake();
 });
 
+station.show(lookOf(LEVELS[0]));
 if (storage.seenHelp) dialogs.openLevels();
 else dialogs.openHelp();
 

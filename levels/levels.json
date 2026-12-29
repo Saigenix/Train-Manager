@@ -4,30 +4,35 @@
       "name": "First Day",
       "description": "A quiet hour. Learn to bring trains in, send them out and pass one through.",
       "difficulty": "easy",
+      "look": "dry",
       "timetable": "01-first-day.csv"
     },
     {
       "name": "Morning Locals",
       "description": "The Deccan Queen leaves at 07:15, with locals all around it.",
       "difficulty": "easy",
+      "look": "dry",
       "timetable": "02-morning-locals.csv"
     },
     {
       "name": "Goods and Expresses",
       "description": "Slow goods trains get in the way. Some trains now run late, and Line Clear can lapse.",
       "difficulty": "medium",
+      "look": "monsoon",
       "timetable": "03-goods-and-expresses.csv"
     },
     {
       "name": "Evening Shift",
       "description": "Jhelum, Azad Hind, Vande Bharat and Deccan Queen in one long evening.",
       "difficulty": "medium",
+      "look": "evening",
       "timetable": "04-evening-shift.csv"
     },
     {
       "name": "Festival Rush",
       "description": "Special trains everywhere, many of them late. Every platform is wanted.",
       "difficulty": "hard",
+      "look": "evening",
       "timetable": "05-festival-rush.csv"
     }
   ]
