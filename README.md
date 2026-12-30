@@ -43,9 +43,10 @@ Your progress, badges, settings and own timetables are saved in your browser onl
 
 A station editor, to draw and play your own station. All ideas are in [Future updates](docs/FUTURE_UPDATES.md).
 
-## Publishing
+## Branches and publishing
 
-GitHub Actions tests and builds every pull request. When `main` changes, it also publishes the game to GitHub Pages.
+- `develop` is for work, `main` for stable versions. GitHub Actions tests and builds every pull request.
+- **Publish:** bring `develop` to `main` with a pull request. When `main` changes, GitHub tests the game, builds it and publishes it to GitHub Pages.
 
 ## More
 
