@@ -69,6 +69,10 @@ levels/*.csv, levels.json        what happens (data)
 
 A few tests that matter, not a test for everything. Test what would hurt a player: a wrong timetable, a mixed-up button, an unfair crash, a wrong score, a level that cannot be won. Fix a bug by first writing the test that shows it.
 
+## Branches and publishing
+
+Work goes to `develop`; `main` holds stable versions, and only gets what the owner calls stable. `.github/workflows/ci.yml` tests and builds every pull request. A push to `main` also publishes the game to GitHub Pages; `develop` is never published.
+
 ## Not this game
 
 No accounts, no adverts, no gore. A crash is a lost shift, not a show.
