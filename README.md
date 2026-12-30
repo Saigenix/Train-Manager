@@ -45,8 +45,8 @@ A station editor, to draw and play your own station. All ideas are in [Future up
 
 ## Branches and publishing
 
-- `develop` is for work, `main` for stable versions. GitHub Actions tests and builds every pull request.
-- **Publish:** bring `develop` to `main` with a pull request. When `main` changes, GitHub tests the game, builds it and publishes it to GitHub Pages.
+- `develop` is the default branch, and all work goes there. GitHub Actions tests and builds every pull request.
+- **Publish:** merge a pull request into `develop`. When `develop` changes, GitHub tests the game, builds it and publishes it to GitHub Pages.
 
 ## More
 

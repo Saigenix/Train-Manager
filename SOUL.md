@@ -71,7 +71,7 @@ A few tests that matter, not a test for everything. Test what would hurt a playe
 
 ## Branches and publishing
 
-Work goes to `develop`; `main` holds stable versions, and only gets what the owner calls stable. `.github/workflows/ci.yml` tests and builds every pull request. A push to `main` also publishes the game to GitHub Pages; `develop` is never published.
+`develop` is the default branch, and all work goes there. `.github/workflows/ci.yml` tests and builds every pull request. A push to `develop` also publishes the game to GitHub Pages, so merge only what players may see.
 
 ## Not this game
 
